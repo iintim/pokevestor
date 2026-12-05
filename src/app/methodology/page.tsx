@@ -1,80 +1,56 @@
-import { Suspense } from "react";
-import { SiteHeader } from "@/components/SiteHeader";
-import { DisclaimerBanner } from "@/components/DisclaimerBanner";
-import { getCurrencyContext } from "@/lib/currency";
-import { shortDash } from "@/lib/format";
-
-async function Body() {
-  const { currency } = await getCurrencyContext();
-  return (
-    <>
-      <SiteHeader currency={currency} active="/methodology" />
-      <main className="shell flex-1 py-8 max-w-3xl">
-        <h1 className="text-3xl font-bold">Methodology</h1>
-        <p className="muted mt-2">
-          {shortDash(
-            "How PokeVestor turns free market snapshots into multi-horizon investment signals.",
-          )}
-        </p>
-
-        <div className="mt-6">
-          <DisclaimerBanner />
-        </div>
-
-        <section className="prose-invert mt-8 space-y-4 text-[var(--text)] leading-relaxed">
-          <h2 className="text-xl font-bold">Horizons</h2>
-          <p className="muted">
-            <strong className="text-white">Months</strong> uses about a 90-day
-            window. When history is thin, we scale the free 30-day change from
-            CardCorpus sets feeds.{" "}
-            <strong className="text-white">Years</strong> targets about 365 days
-            and stays empty until a card has enough history span (about 120+
-            days).
-          </p>
-
-          <h2 className="text-xl font-bold">Formula v1</h2>
-          <p className="muted">
-            {shortDash(
-              "score ≈ trend - volatility + liquidity. Trend is capped at ±250%. Liquidity rises when both TCGPlayer and Cardmarket quotes exist and when history is longer. Cards under about $5 USD are excluded from ranks.",
-            )}
-          </p>
-
-          <h2 className="text-xl font-bold">Formula v2</h2>
-          <p className="muted">
-            {shortDash(
-              "v1 core plus small boosts for popular Pokemon names, chase rarities / types (ex, VMAX, SAR, Secret Rare, Illustrator, and similar), recent set heat, and a light chart-shape match. Boosts reorder picks; they do not invent prices.",
-            )}
-          </p>
-
-          <h2 className="text-xl font-bold">Era filter</h2>
-          <p className="muted">
-            Vintage = release before 2013-10-12. Modern = on or after that date
-            (XY onward).
-          </p>
-
-          <h2 className="text-xl font-bold">Data</h2>
-          <p className="muted">
-            Catalog and free prices come from CardCorpus (CC BY 4.0) aggregating
-            public TCGPlayer and Cardmarket fields. FX rates come from
-            Frankfurter (ECB). No scraping. No paid APIs. No secrets.
-          </p>
-
-          <h2 className="text-xl font-bold">Limits</h2>
-          <p className="muted">
-            {shortDash(
-              "Not every catalog card has a free price. Spot coverage beats deep history on first ingest. Ranks are heuristics, not forecasts. This is not financial advice.",
-            )}
-          </p>
-        </section>
-      </main>
-    </>
-  );
-}
+import { NfaBanner } from "@/components/NfaBanner";
 
 export default function MethodologyPage() {
   return (
-    <Suspense fallback={<div className="shell py-20 muted">Loading...</div>}>
-      <Body />
-    </Suspense>
+    <article className="prose">
+      <p className="eyebrow">How ranks work</p>
+      <h1>Methodology</h1>
+      <NfaBanner />
+      <p>
+        PokeVestor ranks Pokemon TCG cards using free public catalog and market snapshots. It is a research aid, not a
+        prediction engine and not financial advice.
+      </p>
+
+      <h2>Data</h2>
+      <ul>
+        <li>Catalog: CardCorpus open JSON for English, Japanese, Chinese Simplified, and Traditional Chinese.</li>
+        <li>Prices: CardCorpus free TCGPlayer (USD) and Cardmarket (EUR) daily snapshots.</li>
+        <li>FX: Frankfurter / ECB rates, cached for display in USD, GBP, EUR, CAD, AUD, and JPY.</li>
+      </ul>
+
+      <h2>Formula v1</h2>
+      <p>
+        <code>score = trend - volatility + liquidity</code>
+      </p>
+      <ul>
+        <li>Trend comes from free 30-day change for months, or ~365-day history when available for years.</li>
+        <li>Volatility penalizes noisy short moves.</li>
+        <li>Liquidity rewards multi-source quotes and non-penny prices.</li>
+        <li>A liquidity gate keeps ultra-thin quotes out of the pick list.</li>
+      </ul>
+
+      <h2>Formula v2</h2>
+      <p>Starts from v1, then adds small boosts for:</p>
+      <ul>
+        <li>Pokemon popularity heuristics</li>
+        <li>Card type / rarity / edition signals</li>
+        <li>Set heat from average set-level change</li>
+        <li>A tiny chart-shape match to recent strong risers</li>
+      </ul>
+
+      <h2>Filters</h2>
+      <ul>
+        <li>Language: All / English / Japanese / Chinese</li>
+        <li>Era: Vintage is release before 2013-10-12 (pre-XY); Modern is XY onward</li>
+        <li>Budget: Under $X (or local currency) keeps cards below the selected cap</li>
+        <li>Horizon: Months vs Years</li>
+      </ul>
+
+      <h2>Gaps</h2>
+      <p>
+        Not every catalog card has a free price. Years ranks stay sparse until free archives cover enough history.
+        Confidence labels and pick journals are planned later once more snapshots accumulate.
+      </p>
+    </article>
   );
 }

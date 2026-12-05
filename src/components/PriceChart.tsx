@@ -1,83 +1,54 @@
 "use client";
 
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import type { CurrencyCode } from "@/lib/types";
 
-type Point = { date: string; price: number };
+type Point = { date: string; value: number };
 
-export function PriceChart({
-  history,
-  currency,
-  rates,
-}: {
-  history: Point[];
-  currency: CurrencyCode;
-  rates: Record<string, number>;
-}) {
-  if (!history.length) {
+export function PriceChart({ data, currency }: { data: Point[]; currency: string }) {
+  if (!data.length) {
     return (
-      <div className="panel flex h-64 items-center justify-center text-[var(--text-muted)]">
-        No free price history for this card yet.
+      <div className="chart-empty">
+        <p>No free history series for this card yet.</p>
       </div>
     );
   }
 
-  const rate = currency === "USD" ? 1 : rates[currency] || 1;
-  const data = history.map((p) => ({
-    date: p.date,
-    price: Number((p.price * rate).toFixed(2)),
-  }));
-
   return (
-    <div className="panel p-3 sm:p-4 h-72 sm:h-80">
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+    <div className="chart-wrap">
+      <ResponsiveContainer width="100%" height={280}>
+        <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <defs>
+            <linearGradient id="pvFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#2dd4bf" stopOpacity={0.45} />
+              <stop offset="100%" stopColor="#2dd4bf" stopOpacity={0} />
+            </linearGradient>
+          </defs>
           <CartesianGrid stroke="rgba(148,163,184,0.12)" vertical={false} />
-          <XAxis
-            dataKey="date"
-            tick={{ fill: "#93a4b8", fontSize: 11 }}
-            minTickGap={40}
-            axisLine={false}
-            tickLine={false}
-          />
+          <XAxis dataKey="date" tick={{ fill: "#93a4b8", fontSize: 11 }} minTickGap={40} />
           <YAxis
             tick={{ fill: "#93a4b8", fontSize: 11 }}
             width={56}
-            axisLine={false}
-            tickLine={false}
-            tickFormatter={(v) =>
-              currency === "JPY" ? `${Math.round(v)}` : `${v}`
-            }
+            tickFormatter={(v) => Number(v).toFixed(0)}
           />
           <Tooltip
             contentStyle={{
               background: "#111a26",
-              border: "1px solid rgba(148,163,184,0.2)",
-              borderRadius: 10,
+              border: "1px solid rgba(45,212,191,0.25)",
+              borderRadius: 8,
             }}
-            labelStyle={{ color: "#93a4b8" }}
-            formatter={(value) => [
-              `${currency} ${Number(value).toLocaleString()}`,
-              "Price",
-            ]}
+            labelStyle={{ color: "#e8eef7" }}
+            formatter={(value) => [`${currency} ${Number(value ?? 0).toFixed(2)}`, "Value"]}
           />
-          <Line
-            type="monotone"
-            dataKey="price"
-            stroke="#2dd4bf"
-            strokeWidth={2.2}
-            dot={false}
-            activeDot={{ r: 4, fill: "#e8c547" }}
-          />
-        </LineChart>
+          <Area type="monotone" dataKey="value" stroke="#2dd4bf" fill="url(#pvFill)" strokeWidth={2} />
+        </AreaChart>
       </ResponsiveContainer>
     </div>
   );

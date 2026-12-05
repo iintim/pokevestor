@@ -1,6 +1,39 @@
-/** Replace em/en dashes and similar with ASCII hyphen. */
-export function shortDash(input: string): string {
-  return input.replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-");
+import type { CurrencyCode } from "./types";
+
+/** Normalize em/en/minus dashes to ASCII hyphen. */
+export function shortDash(value: string | null | undefined): string {
+  if (!value) return "";
+  return value
+    .replace(/[\u2012\u2013\u2014\u2015\u2212]/g, "-")
+    .replace(/\s+-\s+/g, " - ")
+    .replace(/(\w)-(\w)/g, "$1-$2");
+}
+
+export function langBadge(language: string): string {
+  switch (language) {
+    case "en":
+      return "EN";
+    case "ja":
+      return "JP";
+    case "zh-Hans":
+      return "CN";
+    case "zh-Hant":
+      return "TW";
+    default:
+      return language.toUpperCase().slice(0, 2);
+  }
+}
+
+export function formatMoney(amount: number, currency: CurrencyCode): string {
+  try {
+    return new Intl.NumberFormat("en-GB", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: amount >= 100 ? 0 : 2,
+    }).format(amount);
+  } catch {
+    return `${currency} ${amount.toFixed(2)}`;
+  }
 }
 
 export function formatPct(value: number | null | undefined): string {
@@ -10,39 +43,18 @@ export function formatPct(value: number | null | undefined): string {
   return `${sign}${pct.toFixed(1)}%`;
 }
 
-export function formatScore(value: number): string {
-  return value.toFixed(1);
+export function cardHref(id: string): string {
+  return `/cards/${encodeURIComponent(id)}`;
 }
 
-export function cardImageUrl(imageId: string | null | undefined, size = 480): string | null {
+export function imageUrl(imageId: string | null | undefined, width: 240 | 480 | 960 = 240): string | null {
   if (!imageId) return null;
-  return `https://img.cardcorpus.com/s1/${size}/${imageId}.avif`;
+  return `https://img.cardcorpus.com/s1/${width}/${imageId}.avif`;
 }
 
-export function languageBadge(language: string): string {
-  const l = language.toLowerCase();
-  if (l === "en" || l.startsWith("english")) return "EN";
-  if (l === "ja" || l.startsWith("japanese")) return "JP";
-  if (l === "zh-hans" || l === "zh-cn") return "CN";
-  if (l === "zh-hant" || l === "zh-tw") return "TW";
-  if (l.startsWith("zh")) return "CN";
-  return language.toUpperCase().slice(0, 2);
-}
+export const VINTAGE_CUTOFF = "2013-10-12";
 
-export function encodeCardId(id: string): string {
-  return encodeURIComponent(id);
-}
-
-export function decodeCardId(raw: string): string {
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    return raw;
-  }
-}
-
-export function isVintage(releaseDate: string | null | undefined, modernStart: string): boolean {
-  if (!releaseDate) return false;
-  const d = releaseDate.slice(0, 10);
-  return d < modernStart;
+export function isVintage(released: string | null | undefined): boolean {
+  if (!released) return false;
+  return released < VINTAGE_CUTOFF;
 }

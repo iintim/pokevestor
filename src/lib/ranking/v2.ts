@@ -1,125 +1,98 @@
-import type { CardRow, CardPrice, HorizonId } from "@/lib/types";
-import { scoreV1, type ScoreParts } from "@/lib/ranking/v1";
+import type { PriceRow, RankEntry, SlimCard } from "../types";
+import { buildV1Entry, clamp } from "./v1";
 
-const POPULAR_NAMES = [
+const POPULAR = [
   "charizard",
   "pikachu",
   "mewtwo",
-  "umbreon",
-  "lugia",
-  "rayquaza",
   "mew",
+  "lugia",
+  "umbreon",
+  "espeon",
   "gengar",
+  "rayquaza",
   "eevee",
   "blastoise",
   "venusaur",
   "dragonite",
   "gyarados",
-  "tyranitar",
-  "gardevoir",
-  "lucario",
-  "greninja",
-  "mimikyu",
-  "espeon",
-  "sylveon",
-  "leafeon",
-  "glaceon",
-  "flareon",
-  "jolteon",
-  "vaporeon",
-  "moonbreon",
-  "arceus",
-  "dialga",
-  "palkia",
-  "giratina",
   "snorlax",
-  "celebi",
-  "shiny",
+  "lucario",
+  "gardevoir",
+  "mimikyu",
+  "greninja",
+  "moonbreon",
 ];
 
-const RARITY_BOOSTS: { re: RegExp; boost: number }[] = [
-  { re: /\billustrator\b/i, boost: 18 },
-  { re: /\bspecial art rare\b|\bsar\b/i, boost: 12 },
-  { re: /\bsecret rare\b|\bhyper rare\b/i, boost: 10 },
-  { re: /\bgold\b|\brainbow\b/i, boost: 8 },
-  { re: /\bvmax\b|\bvstar\b|\bv-union\b/i, boost: 7 },
-  { re: /(^|[\s-])ex([\s-]|$)|-ex\b|\bgx\b/i, boost: 5 },
-  { re: /\bholo\b|\bfull art\b/i, boost: 3 },
-];
+const HOT_RARITIES = ["illustration", "special illustration", "alt", "secret", "hyper", "gold", "rainbow", "shiny"];
 
-function popularityBoost(name: string): number {
-  const n = name.toLowerCase();
+export function popularityBoost(card: SlimCard): number {
+  const name = `${card.englishName} ${card.name}`.toLowerCase();
   let boost = 0;
-  for (const p of POPULAR_NAMES) {
-    if (n.includes(p)) {
-      boost = Math.max(boost, p === "charizard" || p === "pikachu" ? 14 : 9);
+  for (const p of POPULAR) {
+    if (name.includes(p)) {
+      boost += 0.12;
+      break;
     }
   }
-  return boost;
+  if (name.includes("ex") || name.includes("gx") || name.includes("vstar") || name.includes("vmax")) {
+    boost += 0.05;
+  }
+  return clamp(boost, 0, 0.25);
 }
 
-function rarityBoost(card: CardRow): number {
-  const hay = `${card.rarity ?? ""} ${card.name} ${card.name_en} ${card.card_type ?? ""}`;
+export function typeRarityBoost(card: SlimCard): number {
   let boost = 0;
-  for (const { re, boost: b } of RARITY_BOOSTS) {
-    if (re.test(hay)) boost = Math.max(boost, b);
-  }
-  return boost;
+  if (card.cardType === "pokemon") boost += 0.06;
+  const rarity = card.rarity.toLowerCase();
+  if (HOT_RARITIES.some((r) => rarity.includes(r))) boost += 0.1;
+  if (rarity.includes("holo") || rarity.includes("ultra")) boost += 0.04;
+  if (card.variant.includes("first-edition") || card.variant.includes("shadowless")) boost += 0.08;
+  return clamp(boost, 0, 0.28);
 }
 
-function setHeatBoost(releaseDate: string | null): number {
-  if (!releaseDate) return 0;
-  const t = Date.parse(releaseDate.slice(0, 10) + "T00:00:00Z");
-  if (!Number.isFinite(t)) return 0;
-  const ageDays = (Date.now() - t) / 86400000;
-  if (ageDays < 90) return 8;
-  if (ageDays < 180) return 5;
-  if (ageDays < 365) return 3;
-  return 0;
+export function setHeatBoost(card: SlimCard, setAvgChange: Map<string, number>): number {
+  const avg = setAvgChange.get(card.setId) ?? 0;
+  return clamp(avg * 0.35, -0.15, 0.2);
 }
 
-/** Small bonus when recent history slopes up smoothly (chase-like shape). */
-function chartShapeBoost(price: CardPrice): number {
-  const hist = price.history ?? [];
-  if (hist.length < 6) return 0;
-  const tail = hist.slice(-8);
-  let up = 0;
-  for (let i = 1; i < tail.length; i++) {
-    if (tail[i].price > tail[i - 1].price) up++;
-  }
-  const first = tail[0].price;
-  const last = tail[tail.length - 1].price;
-  if (first <= 0) return 0;
-  const rise = (last - first) / first;
-  if (rise > 0.08 && up >= tail.length * 0.5) return 4;
-  if (rise > 0.03 && up >= 3) return 2;
-  return 0;
+export function patternBoost(change30d: number | null, cohortMedian: number): number {
+  if (change30d == null) return 0;
+  // Small reward when shape matches recent strong risers (positive cohort).
+  if (cohortMedian <= 0) return 0;
+  const closeness = 1 - Math.min(1, Math.abs(change30d - cohortMedian) / Math.max(0.2, Math.abs(cohortMedian)));
+  return clamp(closeness * 0.08, 0, 0.08);
 }
 
-export function scoreV2(
-  card: CardRow,
-  price: CardPrice,
-  horizon: HorizonId,
-): ScoreParts {
-  const base = scoreV1(price, horizon);
-  if (!base.eligible) return base;
+export function buildV2Entry(
+  card: SlimCard,
+  price: PriceRow,
+  ctx: {
+    setAvgChange: Map<string, number>;
+    cohortMedian: number;
+    historyTrend?: number | null;
+    historyVol?: number | null;
+  },
+): RankEntry | null {
+  const base = buildV1Entry(card, price, {
+    historyTrend: ctx.historyTrend,
+    historyVol: ctx.historyVol,
+  });
+  if (!base) return null;
 
-  const pop = popularityBoost(card.name_en || card.name);
-  const rar = rarityBoost(card);
-  const heat = setHeatBoost(card.release_date);
-  const shape = chartShapeBoost(price);
-  const boost = pop + rar + heat + shape;
-  const score = base.score + boost;
+  const popularity = popularityBoost(card);
+  const typeBoost = typeRarityBoost(card);
+  const setHeat = setHeatBoost(card, ctx.setAvgChange);
+  const pattern = patternBoost(price.change30d, ctx.cohortMedian);
+  const score = base.score + popularity + typeBoost + setHeat + pattern;
 
-  const extras: string[] = [];
-  if (pop) extras.push("popularity");
-  if (rar) extras.push("rarity");
-  if (heat) extras.push("set heat");
-  if (shape) extras.push("chart shape");
-  const rationale =
-    extras.length > 0
-      ? `${base.rationale} · v2 +${boost.toFixed(0)} (${extras.join(", ")})`
-      : base.rationale;
-
-  return { ...base, score, rationale };
+  return {
+    ...base,
+    score,
+    popularity,
+    typeBoost,
+    setHeat,
+    pattern,
+    rationale: `${base.rationale} · pop ${popularity.toFixed(2)} · type ${typeBoost.toFixed(2)} · set ${setHeat.toFixed(2)}`,
+  };
 }

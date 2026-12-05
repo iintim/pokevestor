@@ -1,94 +1,70 @@
-import "server-only";
-import { getDb } from "@/lib/db";
-import type { CardRow, LanguageFilter } from "@/lib/types";
+import { shortDash, isVintage } from "../format";
+import type { EraFilter, LangFilter, SlimCard } from "../types";
+import { getCard, getPrice, readCards } from "./store";
 
-function languageClause(lang: LanguageFilter): { sql: string; params: string[] } {
-  if (lang === "all") return { sql: "", params: [] };
-  if (lang === "en") return { sql: " AND language = ?", params: ["en"] };
-  if (lang === "ja") return { sql: " AND language = ?", params: ["ja"] };
-  // Chinese groups Hans + Hant
+export function mapCard(card: SlimCard): SlimCard {
   return {
-    sql: " AND language IN (?, ?)",
-    params: ["zh-Hans", "zh-Hant"],
+    ...card,
+    name: shortDash(card.name),
+    englishName: shortDash(card.englishName),
+    setName: shortDash(card.setName),
+    rarity: shortDash(card.rarity),
+    variant: shortDash(card.variant),
   };
 }
 
-export function getCardById(id: string): CardRow | null {
-  try {
-    const row = getDb()
-      .prepare("SELECT * FROM cards WHERE id = ?")
-      .get(id) as CardRow | undefined;
-    return row ?? null;
-  } catch {
-    return null;
-  }
+export function matchesLang(card: SlimCard, lang: LangFilter): boolean {
+  if (lang === "all") return true;
+  if (lang === "en") return card.language === "en";
+  if (lang === "ja") return card.language === "ja";
+  if (lang === "zh") return card.language === "zh-Hans" || card.language === "zh-Hant";
+  return true;
 }
 
-export function getCardsByIds(ids: string[]): CardRow[] {
-  if (ids.length === 0) return [];
-  try {
-    const db = getDb();
-    const placeholders = ids.map(() => "?").join(",");
-    const rows = db
-      .prepare(`SELECT * FROM cards WHERE id IN (${placeholders})`)
-      .all(...ids) as CardRow[];
-    const map = new Map(rows.map((r) => [r.id, r]));
-    return ids.map((id) => map.get(id)).filter(Boolean) as CardRow[];
-  } catch {
-    return [];
-  }
+export function matchesEra(card: SlimCard, era: EraFilter): boolean {
+  if (era === "all") return true;
+  const vintage = isVintage(card.released);
+  return era === "vintage" ? vintage : !vintage;
 }
 
 export function searchCards(opts: {
   q?: string;
-  language?: LanguageFilter;
+  lang?: LangFilter;
+  era?: EraFilter;
+  maxPriceUsd?: number | null;
+  pricedOnly?: boolean;
   limit?: number;
-  offset?: number;
-}): CardRow[] {
-  const q = (opts.q ?? "").trim();
-  const limit = Math.min(Math.max(opts.limit ?? 40, 1), 100);
-  const offset = Math.max(opts.offset ?? 0, 0);
-  const lang = languageClause(opts.language ?? "all");
+}): SlimCard[] {
+  const q = (opts.q ?? "").trim().toLowerCase();
+  const lang = opts.lang ?? "all";
+  const era = opts.era ?? "all";
+  const limit = opts.limit ?? 48;
+  const out: SlimCard[] = [];
 
-  try {
-    const db = getDb();
-    if (!q) {
-      return db
-        .prepare(
-          `SELECT * FROM cards WHERE 1=1${lang.sql} ORDER BY name_en, set_name_en, number LIMIT ? OFFSET ?`,
-        )
-        .all(...lang.params, limit, offset) as CardRow[];
+  for (const raw of readCards()) {
+    const card = mapCard(raw);
+    if (!matchesLang(card, lang)) continue;
+    if (!matchesEra(card, era)) continue;
+
+    const price = getPrice(card.id);
+    if (opts.pricedOnly && !price) continue;
+    if (opts.maxPriceUsd != null) {
+      if (!price || price.usd >= opts.maxPriceUsd) continue;
     }
 
-    const like = `%${q.replace(/[%_]/g, "")}%`;
-    return db
-      .prepare(
-        `SELECT * FROM cards
-         WHERE (name LIKE ? OR name_en LIKE ? OR set_name LIKE ? OR set_name_en LIKE ? OR number LIKE ? OR id LIKE ?)
-         ${lang.sql}
-         ORDER BY
-           CASE WHEN name_en LIKE ? THEN 0 WHEN name LIKE ? THEN 1 ELSE 2 END,
-           name_en, set_name_en, number
-         LIMIT ? OFFSET ?`,
-      )
-      .all(
-        like,
-        like,
-        like,
-        like,
-        like,
-        like,
-        ...lang.params,
-        `${q}%`,
-        `${q}%`,
-        limit,
-        offset,
-      ) as CardRow[];
-  } catch {
-    return [];
+    if (q) {
+      const hay = `${card.name} ${card.englishName} ${card.setName} ${card.number} ${card.rarity}`.toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+
+    out.push(card);
+    if (out.length >= limit) break;
   }
+
+  return out;
 }
 
-export function autocompleteCards(q: string, limit = 12): CardRow[] {
-  return searchCards({ q, limit });
+export function getMappedCard(id: string): SlimCard | undefined {
+  const card = getCard(id);
+  return card ? mapCard(card) : undefined;
 }

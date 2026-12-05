@@ -1,27 +1,31 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { CURRENCIES, CURRENCY_COOKIE, type CurrencyCode } from "@/lib/types";
+import { CURRENCIES } from "@/lib/currency-shared";
+import type { CurrencyCode } from "@/lib/types";
 
 export function CurrencySwitcher({ currency }: { currency: CurrencyCode }) {
   const router = useRouter();
 
   return (
-    <label className="ml-1 sm:ml-2 inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-      <span className="hidden md:inline">Currency</span>
+    <label className="currency-switch">
+      <span className="sr-only">Currency</span>
       <select
-        className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-2 py-1 text-[var(--text)]"
         value={currency}
-        aria-label="Display currency"
-        onChange={(e) => {
+        onChange={async (e) => {
           const next = e.target.value as CurrencyCode;
-          document.cookie = `${CURRENCY_COOKIE}=${next};path=/;max-age=31536000;samesite=lax`;
+          await fetch("/api/currency", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ currency: next }),
+          });
           router.refresh();
         }}
+        aria-label="Display currency"
       >
-        {CURRENCIES.map((c) => (
-          <option key={c} value={c}>
-            {c}
+        {CURRENCIES.map((code) => (
+          <option key={code} value={code}>
+            {code}
           </option>
         ))}
       </select>

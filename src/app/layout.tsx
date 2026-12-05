@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { DM_Sans, Syne } from "next/font/google";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
+import { getActiveCurrency } from "@/lib/currency";
 import "./globals.css";
 
 const syne = Syne({
@@ -15,18 +19,26 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "PokeVestor - Pokemon TCG investment signals",
+  title: "PokeVestor - Pokemon card investment picks",
   description:
-    "Find the best Pokemon cards to invest in using free multi-horizon market signals.",
+    "Find the best Pokemon cards to invest in using free EN, JP, and Chinese market data. Not financial advice.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+async function Header() {
+  const currency = await getActiveCurrency();
+  return <SiteHeader currency={currency} />;
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${syne.variable} ${dmSans.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${syne.variable} ${dmSans.variable} h-full antialiased`}>
+      <body className="site-shell">
+        <Suspense fallback={<SiteHeader currency="USD" />}>
+          <Header />
+        </Suspense>
+        <main className="page">{children}</main>
+        <SiteFooter />
+      </body>
     </html>
   );
 }

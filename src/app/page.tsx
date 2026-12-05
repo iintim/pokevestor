@@ -1,167 +1,144 @@
-import { Suspense } from "react";
 import Link from "next/link";
-import { SiteHeader } from "@/components/SiteHeader";
-import { DisclaimerBanner } from "@/components/DisclaimerBanner";
-import { SearchBox } from "@/components/SearchBox";
-import { FiltersBar } from "@/components/FiltersBar";
-import { CardListItem } from "@/components/CardListItem";
-import { parseFilters } from "@/components/filters";
-import { getCurrencyContext } from "@/lib/currency";
-import { getCardsByIds } from "@/lib/data/cards";
-import { loadPrices } from "@/lib/data/prices";
-import { getRankList, loadRanks } from "@/lib/data/ranks";
-import {
-  matchesBudget,
-  matchesEra,
-  matchesLanguage,
-} from "@/lib/filters-apply";
-import { shortDash } from "@/lib/format";
-import { cardCount } from "@/lib/db";
+import { FilterBar } from "@/components/FilterBar";
+import { NfaBanner } from "@/components/NfaBanner";
+import { PickCard } from "@/components/PickCard";
+import { SearchForm } from "@/components/SearchForm";
+import { maxPriceToUsd, usdToDisplay } from "@/lib/budget";
+import { getMappedCard, matchesEra, matchesLang } from "@/lib/data/cards";
+import { getPrice, readMeta, readRanks } from "@/lib/data/store";
+import { getActiveCurrency } from "@/lib/currency";
+import { parseEra, parseFormula, parseHorizon, parseLang, parseMaxPrice } from "@/lib/filters";
 
-async function TopPicks({
+export default async function HomePage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const filters = parseFilters(sp);
-  const { currency, rates } = await getCurrencyContext();
-  const ranks = getRankList(filters.formula, filters.horizon);
-  const prices = loadPrices();
-  const ranksMeta = loadRanks();
-  const catalogSize = cardCount();
+  const formula = parseFormula(typeof sp.formula === "string" ? sp.formula : undefined);
+  const horizon = parseHorizon(typeof sp.horizon === "string" ? sp.horizon : undefined);
+  const lang = parseLang(typeof sp.lang === "string" ? sp.lang : undefined);
+  const era = parseEra(typeof sp.era === "string" ? sp.era : undefined);
+  const maxPrice = parseMaxPrice(typeof sp.maxPrice === "string" ? sp.maxPrice : undefined);
+  const currency = await getActiveCurrency();
+  const maxUsd = maxPriceToUsd(maxPrice, currency);
 
-  const cards = getCardsByIds(ranks.map((r) => r.id));
-  const byId = new Map(cards.map((c) => [c.id, c]));
+  const ranks = readRanks();
+  const list = ranks[horizon][formula];
+  const meta = readMeta();
 
-  const picks = ranks
-    .map((r) => {
-      const card = byId.get(r.id);
+  const picks = list
+    .map((rank, index) => {
+      const card = getMappedCard(rank.id);
       if (!card) return null;
-      if (!matchesLanguage(card, filters.language)) return null;
-      if (!matchesEra(card, filters.era)) return null;
-      const price = prices.cards[r.id];
-      if (
-        !matchesBudget(price?.valueUsd, filters.maxPrice, currency, rates)
-      ) {
-        return null;
-      }
-      return { rank: r, card, price };
+      if (!matchesLang(card, lang)) return null;
+      if (!matchesEra(card, era)) return null;
+      const price = getPrice(card.id);
+      if (maxUsd != null && (!price || price.usd >= maxUsd)) return null;
+      return {
+        rank,
+        card,
+        price,
+        place: index + 1,
+      };
     })
     .filter(Boolean)
-    .slice(0, 40) as {
-    rank: (typeof ranks)[number];
-    card: NonNullable<ReturnType<typeof byId.get>>;
-    price: (typeof prices.cards)[string] | undefined;
-  }[];
+    .slice(0, 40) as Array<{
+    rank: (typeof list)[number];
+    card: NonNullable<ReturnType<typeof getMappedCard>>;
+    price: ReturnType<typeof getPrice>;
+    place: number;
+  }>;
 
-  const horizonLabel =
-    filters.horizon === "months" ? "90-day" : "1-year";
+  const horizonLabel = horizon === "months" ? "90-day" : "1-year";
 
   return (
-    <>
-      <SiteHeader currency={currency} active="/" />
-      <main className="shell flex-1 py-8 sm:py-10">
-        <section className="panel relative overflow-hidden px-5 py-8 sm:px-8 sm:py-10 anim-rise">
-          <div className="pointer-events-none absolute inset-0 hero-glow bg-[radial-gradient(600px_280px_at_75%_20%,rgba(45,212,191,0.18),transparent_65%)]" />
-          <div className="relative max-w-2xl">
-            <p className="eyebrow">Free market data · Signal lab</p>
-            <h1 className="mt-3 text-4xl sm:text-5xl font-extrabold tracking-tight">
-              PokeVestor
-            </h1>
-            <p className="mt-3 text-lg text-[var(--text-muted)]">
-              {shortDash(
-                "Find the best Pokemon cards to invest in - ranked by multi-horizon signals from free TCGPlayer and Cardmarket feeds.",
-              )}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a href="#top-picks" className="btn btn-gold">
-                View top picks
-              </a>
-              <Link href="/search" className="btn btn-ghost">
-                Search catalog
-              </Link>
-            </div>
-            <div className="mt-6 max-w-xl">
-              <SearchBox large />
-            </div>
+    <div>
+      <section className="panel anim-rise relative overflow-hidden px-5 py-8 sm:px-8 sm:py-10">
+        <div className="hero-glow pointer-events-none absolute inset-0 bg-[radial-gradient(600px_280px_at_75%_20%,rgba(45,212,191,0.18),transparent_65%)]" />
+        <div className="relative max-w-2xl">
+          <p className="eyebrow">Free market data · Signal lab</p>
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">PokeVestor</h1>
+          <p className="mt-3 text-lg text-[var(--text-muted)]">
+            Find the best Pokemon cards to invest in - ranked by multi-horizon signals from free TCGPlayer and
+            Cardmarket feeds across English, Japanese, and Chinese print lines.
+          </p>
+          <p className="mt-3 text-[var(--text-muted)]">
+            Use the filters below to compare Formula v1 / v2, months vs years outlooks, era, language, and budget caps.
+            Every pick is research-only: not financial advice.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href="#top-picks" className="btn btn-gold">
+              View top picks
+            </a>
+            <Link href="/search" className="btn btn-ghost">
+              Search catalog
+            </Link>
           </div>
-        </section>
+          <div className="mt-6 max-w-xl">
+            <SearchForm q="" lang="all" era="all" maxPrice={null} />
+          </div>
+        </div>
+      </section>
 
-        <div className="mt-5 anim-rise-delay">
-          <DisclaimerBanner />
+      <div className="anim-rise-delay mt-5">
+        <NfaBanner />
+      </div>
+
+      <section id="top-picks" className="mt-10">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="text-3xl font-bold">Top picks</h2>
+            <p className="muted mt-1">
+              Ranked on {horizonLabel} free-market trends · catalog {meta.totalCards.toLocaleString()} cards · priced{" "}
+              {meta.priced.toLocaleString()}
+              {ranks.generatedAt ? ` · ranks as of ${ranks.generatedAt.slice(0, 10)}` : ""}.
+            </p>
+          </div>
         </div>
 
-        <section id="top-picks" className="mt-10">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="text-3xl font-bold">Top picks</h2>
-              <p className="muted mt-1">
-                Ranked on {horizonLabel} free-market trends
-                {catalogSize ? ` · catalog ${catalogSize.toLocaleString()} cards` : ""}
-                {ranksMeta.asOf
-                  ? ` · ranks as of ${ranksMeta.asOf.slice(0, 10)}`
-                  : " · run compute:ranks after ingest"}
-                .
+        <div className="mt-5">
+          <FilterBar
+            basePath="/"
+            currency={currency}
+            formula={formula}
+            horizon={horizon}
+            lang={lang}
+            era={era}
+            maxPrice={maxPrice}
+          />
+        </div>
+
+        <div className="panel mt-6 px-4 sm:px-5">
+          {picks.length === 0 ? (
+            <div className="empty-state my-4 text-center">
+              <p>
+                No picks for this filter set
+                {horizon === "years"
+                  ? " - years ranks need longer free history archives, which are still filling in."
+                  : "."}{" "}
+                <Link href="/" className="text-[var(--teal)] underline">
+                  Clear filters
+                </Link>{" "}
+                or try <Link href="/search" className="text-[var(--teal)] underline">search</Link>.
               </p>
             </div>
-          </div>
-
-          <div className="mt-5">
-            <FiltersBar basePath="/" state={filters} currency={currency} />
-          </div>
-
-          <div className="panel mt-6 px-4 sm:px-5">
-            {picks.length === 0 ? (
-              <div className="py-12 text-center muted">
-                <p>
-                  No ranked picks for these filters yet. Ingest free prices and
-                  run <code className="text-[var(--teal)]">npm run compute:ranks</code>.
-                </p>
-                {filters.maxPrice || filters.era !== "all" || filters.language !== "all" ? (
-                  <p className="mt-3">
-                    <Link href="/" className="text-[var(--teal)] underline">
-                      Clear filters
-                    </Link>
-                  </p>
-                ) : null}
-              </div>
-            ) : (
-              picks.map(({ rank, card, price }) => (
-                <CardListItem
-                  key={card.id}
-                  card={card}
-                  rank={rank.rank}
-                  score={rank.score}
-                  changePct={rank.changePct}
-                  priceUsd={price?.valueUsd ?? null}
-                  priced={!!price}
-                  currency={currency}
-                  rates={rates}
-                  rationale={rank.rationale}
-                />
-              ))
-            )}
-          </div>
-        </section>
-      </main>
-      <footer className="shell py-8 muted text-sm">
-        PokeVestor · Not financial advice · Free CardCorpus market data
-      </footer>
-    </>
-  );
-}
-
-export default function HomePage({
-  searchParams,
-}: PageProps<"/">) {
-  return (
-    <Suspense
-      fallback={
-        <div className="shell py-20 muted">Loading top picks...</div>
-      }
-    >
-      <TopPicks searchParams={searchParams} />
-    </Suspense>
+          ) : (
+            picks.map(({ card, rank, price, place }) => (
+              <PickCard
+                key={card.id}
+                card={card}
+                rank={rank}
+                place={place}
+                priceUsd={price?.usd ?? null}
+                change30d={price?.change30d ?? null}
+                currency={currency}
+                displayPrice={price ? usdToDisplay(price.usd, currency) : null}
+              />
+            ))
+          )}
+        </div>
+      </section>
+    </div>
   );
 }

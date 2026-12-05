@@ -1,109 +1,84 @@
-import { Suspense } from "react";
-import Link from "next/link";
-import { SiteHeader } from "@/components/SiteHeader";
-import { DisclaimerBanner } from "@/components/DisclaimerBanner";
-import { SearchBox } from "@/components/SearchBox";
-import { FiltersBar } from "@/components/FiltersBar";
-import { CardListItem } from "@/components/CardListItem";
-import { parseFilters } from "@/components/filters";
-import { getCurrencyContext } from "@/lib/currency";
+import { FilterBar } from "@/components/FilterBar";
+import { NfaBanner } from "@/components/NfaBanner";
+import { PickCard } from "@/components/PickCard";
+import { SearchForm } from "@/components/SearchForm";
+import { maxPriceToUsd, usdToDisplay } from "@/lib/budget";
 import { searchCards } from "@/lib/data/cards";
-import { loadPrices } from "@/lib/data/prices";
-import {
-  matchesBudget,
-  matchesEra,
-} from "@/lib/filters-apply";
-import { shortDash } from "@/lib/format";
+import { getPrice } from "@/lib/data/store";
+import { getActiveCurrency } from "@/lib/currency";
+import { parseEra, parseLang, parseMaxPrice } from "@/lib/filters";
 
-async function SearchBody({
+export default async function SearchPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const qRaw = sp.q;
-  const q = (Array.isArray(qRaw) ? qRaw[0] : qRaw) ?? "";
-  const filters = parseFilters(sp);
-  const { currency, rates } = await getCurrencyContext();
-  const prices = loadPrices();
+  const q = typeof sp.q === "string" ? sp.q : "";
+  const lang = parseLang(typeof sp.lang === "string" ? sp.lang : undefined);
+  const era = parseEra(typeof sp.era === "string" ? sp.era : undefined);
+  const maxPrice = parseMaxPrice(typeof sp.maxPrice === "string" ? sp.maxPrice : undefined);
+  const currency = await getActiveCurrency();
+  const maxUsd = maxPriceToUsd(maxPrice, currency);
 
-  const rows = searchCards({
+  const cards = searchCards({
     q,
-    language: filters.language,
-    limit: 80,
-  }).filter((card) => {
-    if (!matchesEra(card, filters.era)) return false;
-    const price = prices.cards[card.id];
-    if (filters.maxPrice) {
-      return matchesBudget(price?.valueUsd, filters.maxPrice, currency, rates);
-    }
-    return true;
+    lang,
+    era,
+    maxPriceUsd: maxUsd,
+    limit: 60,
   });
 
   return (
-    <>
-      <SiteHeader currency={currency} active="/search" />
-      <main className="shell flex-1 py-8">
-        <h1 className="text-3xl font-bold">Search</h1>
-        <p className="muted mt-1">
-          {shortDash(
-            "Browse the full Pokemon TCG catalog. Free price labels show when CardCorpus has a spot feed.",
-          )}
+    <div>
+      <section className="anim-rise">
+        <p className="eyebrow">Catalog search</p>
+        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Search the free catalog</h1>
+        <p className="muted mt-2 max-w-2xl text-lg">
+          English, Japanese, and Chinese cards. Printed names and English names both match.
         </p>
-        <div className="mt-5 max-w-2xl">
-          <SearchBox initialQuery={q} large />
-        </div>
         <div className="mt-5">
-          <DisclaimerBanner compact />
+          <NfaBanner />
         </div>
-        <div className="mt-6">
-          <FiltersBar
-            basePath="/search"
-            state={filters}
-            currency={currency}
-            showFormula={false}
-            extra={{ q: q || undefined }}
-          />
-        </div>
-        <div className="panel mt-6 px-4 sm:px-5">
-          {rows.length === 0 ? (
-            <div className="py-12 text-center muted">
-              <p>No cards match these filters.</p>
-              <p className="mt-3">
-                <Link
-                  href={q ? `/search?q=${encodeURIComponent(q)}` : "/search"}
-                  className="text-[var(--teal)] underline"
-                >
-                  Clear era / budget filters
-                </Link>
-              </p>
-            </div>
-          ) : (
-            rows.map((card) => {
-              const price = prices.cards[card.id];
-              return (
-                <CardListItem
-                  key={card.id}
-                  card={card}
-                  priceUsd={price?.valueUsd ?? null}
-                  priced={!!price}
-                  currency={currency}
-                  rates={rates}
-                  changePct={price?.change30d ?? undefined}
-                />
-              );
-            })
-          )}
-        </div>
-      </main>
-    </>
-  );
-}
+      </section>
 
-export default function SearchPage({ searchParams }: PageProps<"/search">) {
-  return (
-    <Suspense fallback={<div className="shell py-20 muted">Loading search...</div>}>
-      <SearchBody searchParams={searchParams} />
-    </Suspense>
+      <div className="mt-6">
+        <SearchForm q={q} lang={lang} era={era} maxPrice={maxPrice} />
+      </div>
+
+      <div className="mt-5">
+        <FilterBar
+          basePath="/search"
+          currency={currency}
+          lang={lang}
+          era={era}
+          maxPrice={maxPrice}
+          showFormula={false}
+          q={q}
+        />
+      </div>
+
+      <div className="panel mt-6 px-4 sm:px-5">
+        {cards.length === 0 ? (
+          <div className="empty-state my-4 text-center">
+            <p>No cards matched these filters. Clear the query or widen language / era / budget.</p>
+          </div>
+        ) : (
+          cards.map((card) => {
+            const price = getPrice(card.id);
+            return (
+              <PickCard
+                key={card.id}
+                card={card}
+                priceUsd={price?.usd ?? null}
+                change30d={price?.change30d ?? null}
+                currency={currency}
+                displayPrice={price ? usdToDisplay(price.usd, currency) : null}
+              />
+            );
+          })
+        )}
+      </div>
+    </div>
   );
 }

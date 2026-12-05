@@ -1,15 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
-  serverExternalPackages: ["better-sqlite3"],
+  // Dynamic currency cookie + search filters; keep classic request rendering.
+  cacheComponents: false,
   images: {
     remotePatterns: [
       {
         protocol: "https",
         hostname: "img.cardcorpus.com",
-        pathname: "/**",
       },
     ],
   },

@@ -1,14 +1,15 @@
-/**
- * Ingest English CardCorpus catalog into data/pokemon.db
- */
 import fs from "node:fs";
 import path from "node:path";
-import { getDb, ensureSchema, getDbPath } from "../src/lib/db";
 
-const CARDS_URL = "https://pokemon.cardcorpus.com/v1/cards/english.json";
-const SETS_URL = "https://pokemon.cardcorpus.com/v1/sets/english.json";
+const ROOT = path.join(process.cwd(), "data");
+const CATALOGS = [
+  { id: "english", language: "en" as const },
+  { id: "japanese", language: "ja" as const },
+  { id: "zh-hans", language: "zh-Hans" as const },
+  { id: "zh-hant", language: "zh-Hant" as const },
+];
 
-type CorpusCard = {
+type RawCard = {
   set: string;
   id: string;
   name: string;
@@ -19,93 +20,105 @@ type CorpusCard = {
   language?: string;
   released?: { date?: string };
   picture?: { front?: { image?: string } };
-  artist?: string;
-  illustrator?: string;
 };
 
-type CorpusSet = {
-  id: string;
-  name: string;
-  englishName?: string;
-};
+function shortDash(value: string): string {
+  return value.replace(/[\u2012\u2013\u2014\u2015\u2212]/g, "-");
+}
 
 async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url, {
-    headers: { Accept: "application/json", "User-Agent": "PokeVestor/1.0" },
-  });
-  if (!res.ok) throw new Error(`Fetch failed ${res.status} ${url}`);
+  const res = await fetch(url, { headers: { Accept: "application/json" } });
+  if (!res.ok) throw new Error(`${url} -> ${res.status}`);
   return (await res.json()) as T;
 }
 
 async function main() {
-  console.log("Fetching English sets...");
-  const setsPayload = await fetchJson<{ sets: CorpusSet[] }>(SETS_URL);
-  const setMap = new Map<string, CorpusSet>();
-  for (const s of setsPayload.sets ?? []) setMap.set(s.id, s);
+  fs.mkdirSync(path.join(ROOT, "catalog"), { recursive: true });
+  fs.mkdirSync(path.join(ROOT, "market"), { recursive: true });
 
-  console.log("Fetching English cards...");
-  const cardsPayload = await fetchJson<{ cards: CorpusCard[]; cardCount: number }>(
-    CARDS_URL,
-  );
-  const cards = cardsPayload.cards ?? [];
-  console.log(`Loaded ${cards.length} cards`);
+  const cards: Array<Record<string, unknown>> = [];
+  const sets: Record<string, { name: string; released: string | null; catalog: string; englishName: string }> = {};
+  const metaCatalogs: Record<string, { cards: number; sets: number }> = {};
 
-  fs.mkdirSync(path.dirname(getDbPath()), { recursive: true });
-  const db = getDb();
-  ensureSchema(db);
+  for (const catalog of CATALOGS) {
+    console.log(`Fetching ${catalog.id} sets…`);
+    const setsPayload = await fetchJson<{
+      sets: Array<{
+        id: string;
+        name: string;
+        englishName?: string;
+        released?: { date?: string };
+        cardCount?: number;
+      }>;
+    }>(`https://pokemon.cardcorpus.com/v1/sets/${catalog.id}.json`);
 
-  const upsert = db.prepare(`
-    INSERT INTO cards (
-      id, language, set_id, set_name, set_name_en, number, name, name_en,
-      rarity, card_type, release_date, image_id, artist
-    ) VALUES (
-      @id, @language, @set_id, @set_name, @set_name_en, @number, @name, @name_en,
-      @rarity, @card_type, @release_date, @image_id, @artist
-    )
-    ON CONFLICT(id) DO UPDATE SET
-      language=excluded.language,
-      set_id=excluded.set_id,
-      set_name=excluded.set_name,
-      set_name_en=excluded.set_name_en,
-      number=excluded.number,
-      name=excluded.name,
-      name_en=excluded.name_en,
-      rarity=excluded.rarity,
-      card_type=excluded.card_type,
-      release_date=excluded.release_date,
-      image_id=excluded.image_id,
-      artist=excluded.artist
-  `);
+    for (const set of setsPayload.sets) {
+      sets[set.id] = {
+        name: shortDash(set.name),
+        englishName: shortDash(set.englishName ?? set.name),
+        released: set.released?.date ?? null,
+        catalog: catalog.id,
+      };
+    }
 
-  const tx = db.transaction((rows: CorpusCard[]) => {
-    for (const c of rows) {
-      const setMeta = setMap.get(c.set);
-      const cardId = `${c.set}/${c.id}`;
-      upsert.run({
-        id: cardId,
-        language: "en",
-        set_id: c.set,
-        set_name: setMeta?.name ?? c.set,
-        set_name_en: setMeta?.englishName ?? setMeta?.name ?? c.set,
-        number: c.number?.short ?? c.number?.printed ?? c.id,
-        name: c.name,
-        name_en: c.englishName ?? c.name,
-        rarity: c.rarity ?? null,
-        card_type: c.cardType ?? null,
-        release_date: c.released?.date ?? null,
-        image_id: c.picture?.front?.image ?? null,
-        artist: c.artist ?? c.illustrator ?? null,
+    console.log(`Fetching ${catalog.id} cards…`);
+    const cardsPayload = await fetchJson<{ cards: RawCard[] }>(
+      `https://pokemon.cardcorpus.com/v1/cards/${catalog.id}.json`,
+    );
+
+    // One row per card (default variant placeholder). Variants expanded during price ingest.
+    let count = 0;
+    for (const raw of cardsPayload.cards) {
+      const setMeta = sets[raw.set];
+      const baseId = `${raw.set}/${raw.id}`;
+      cards.push({
+        id: baseId,
+        setId: raw.set,
+        setName: setMeta?.name ?? raw.set,
+        cardId: raw.id,
+        variant: "default",
+        name: shortDash(raw.name),
+        englishName: shortDash(raw.englishName ?? raw.name),
+        number: raw.number?.printed ?? raw.number?.short ?? raw.id,
+        rarity: shortDash(raw.rarity ?? ""),
+        cardType: raw.cardType ?? "",
+        language: catalog.language,
+        catalog: catalog.id,
+        released: raw.released?.date ?? setMeta?.released ?? null,
+        image: raw.picture?.front?.image ?? null,
       });
+      count += 1;
     }
-  });
 
-  tx(cards);
-  const count = (
-    db.prepare("SELECT COUNT(*) AS c FROM cards WHERE language = 'en'").get() as {
-      c: number;
-    }
-  ).c;
-  console.log(`Upserted English cards. EN count=${count}. DB=${getDbPath()}`);
+    metaCatalogs[catalog.id] = {
+      cards: count,
+      sets: setsPayload.sets.length,
+    };
+    console.log(`  ${catalog.id}: ${count} cards, ${setsPayload.sets.length} sets`);
+  }
+
+  fs.writeFileSync(path.join(ROOT, "catalog/cards.json"), JSON.stringify(cards));
+  fs.writeFileSync(path.join(ROOT, "catalog/sets.json"), JSON.stringify(sets));
+  fs.writeFileSync(
+    path.join(ROOT, "ingest-meta.json"),
+    JSON.stringify(
+      {
+        catalogs: metaCatalogs,
+        priced: 0,
+        totalCards: cards.length,
+        generatedAt: new Date().toISOString(),
+        sources: [
+          "CardCorpus pokemon.cardcorpus.com (CC BY 4.0)",
+          "CardCorpus prices.cardcorpus.com",
+          "Frankfurter / ECB FX",
+        ],
+      },
+      null,
+      2,
+    ),
+  );
+
+  console.log(`Wrote ${cards.length} catalog cards`);
 }
 
 main().catch((err) => {

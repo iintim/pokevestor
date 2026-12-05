@@ -40,7 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# ingest temps (commit data/ otherwise)
+# ingest temps
 data/*.tmp
 data/**/*.tmp
 data/market/ingest-progress.json
