@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ingest temps
+data/*.tmp
+data/**/*.tmp
+data/market/ingest-progress.json
+data/*.db-shm
+data/*.db-wal
+data/**/*.db-shm
+data/**/*.db-wal
