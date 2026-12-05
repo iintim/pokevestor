@@ -19,7 +19,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "PokeVestor - Pokemon card investment picks",
+  title: "PokeYield - Pokemon card investment picks",
   description:
     "Find the best Pokemon cards to invest in using free EN, JP, and Chinese market data. Not financial advice.",
 };

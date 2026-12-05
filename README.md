@@ -1,4 +1,4 @@
-# PokeVestor
+# PokeYield
 
 Find the best Pokemon cards to invest in using free English, Japanese, and Chinese catalog + market snapshots.
 

@@ -4,7 +4,7 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
-        <p>PokeVestor · Not financial advice · Free CardCorpus market data</p>
+        <p>PokeYield · Not financial advice · Free CardCorpus market data</p>
         <p>
           Card data and free market snapshots from{" "}
           <a href="https://www.cardcorpus.com/" rel="noreferrer" target="_blank">

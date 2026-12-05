@@ -5,11 +5,11 @@ export default function AboutPage() {
   const meta = readMeta();
   return (
     <article className="prose">
-      <p className="eyebrow">PokeVestor</p>
+      <p className="eyebrow">PokeYield</p>
       <h1>About</h1>
       <NfaBanner />
       <p>
-        PokeVestor helps collectors explore which Pokemon cards look interesting as investment research using only free
+        PokeYield helps collectors explore which Pokemon cards look interesting as investment research using only free
         public data.
       </p>
       <p>
@@ -35,7 +35,7 @@ export default function AboutPage() {
       </p>
       <p>
         Pokemon and Pokemon TCG characters, names, and related marks are trademarks of Nintendo / Creatures Inc. / GAME
-        FREAK inc. PokeVestor is an unofficial fan project and is not affiliated with, endorsed, or sponsored by
+        FREAK inc. PokeYield is an unofficial fan project and is not affiliated with, endorsed, or sponsored by
         Nintendo, The Pokemon Company, or any marketplace.
       </p>
     </article>

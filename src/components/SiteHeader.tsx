@@ -20,7 +20,7 @@ export function SiteHeader({
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] backdrop-blur-md">
       <div className="shell flex items-center justify-between gap-4 py-3.5">
         <Link href="/" className="flex min-w-0 items-baseline gap-2.5">
-          <span className="brand-font text-xl font-extrabold tracking-tight">PokeVestor</span>
+          <span className="brand-font text-xl font-extrabold tracking-tight">PokeYield</span>
           <span className="eyebrow hidden sm:inline">TCG SIGNALS</span>
         </Link>
         <nav className="flex items-center gap-1 text-sm sm:gap-2" aria-label="Primary">

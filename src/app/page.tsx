@@ -58,7 +58,7 @@ export default async function HomePage({
         <div className="hero-glow pointer-events-none absolute inset-0 bg-[radial-gradient(600px_280px_at_75%_20%,rgba(45,212,191,0.18),transparent_65%)]" />
         <div className="relative max-w-2xl">
           <p className="eyebrow">Free market data · Signal lab</p>
-          <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">PokeVestor</h1>
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">PokeYield</h1>
           <p className="mt-3 text-lg text-[var(--text-muted)]">
             Find the best Pokemon cards to invest in - ranked by multi-horizon signals from free TCGPlayer and
             Cardmarket feeds across English, Japanese, and Chinese print lines.
