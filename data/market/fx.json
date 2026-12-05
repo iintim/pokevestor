@@ -1,0 +1,13 @@
+{
+  "asOf": "2026-12-04",
+  "base": "USD",
+  "source": "Frankfurter/ECB",
+  "rates": {
+    "USD": 1,
+    "AUD": 1.5225,
+    "CAD": 1.4269,
+    "EUR": 0.92584,
+    "GBP": 0.77227,
+    "JPY": 161.05
+  }
+}
