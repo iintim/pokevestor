@@ -15,7 +15,7 @@ type Props = {
   q?: string;
 };
 
-function Chip({
+function SegLink({
   href,
   active,
   children,
@@ -25,7 +25,7 @@ function Chip({
   children: React.ReactNode;
 }) {
   return (
-    <Link href={href} className={`chip${active ? " chip--active" : ""}`} prefetch={false}>
+    <Link href={href} className={active ? "active" : undefined} prefetch={false}>
       {children}
     </Link>
   );
@@ -54,17 +54,17 @@ export function FilterBar({
   const budgets = budgetPresets(currency);
 
   return (
-    <div className="filter-bar">
+    <div className="filter-row">
       {showFormula ? (
         <div className="filter-group">
           <span className="filter-label">Formula</span>
-          <div className="chip-row">
-            <Chip href={`${basePath}${buildQuery({ ...common, formula: "v1" })}`} active={formula === "v1"}>
-              Formula v1
-            </Chip>
-            <Chip href={`${basePath}${buildQuery({ ...common, formula: "v2" })}`} active={formula === "v2"}>
-              Formula v2
-            </Chip>
+          <div className="seg">
+            <SegLink href={`${basePath}${buildQuery({ ...common, formula: "v1" })}`} active={formula === "v1"}>
+              v1
+            </SegLink>
+            <SegLink href={`${basePath}${buildQuery({ ...common, formula: "v2" })}`} active={formula === "v2"}>
+              v2
+            </SegLink>
           </div>
         </div>
       ) : null}
@@ -72,42 +72,42 @@ export function FilterBar({
       {showFormula ? (
         <div className="filter-group">
           <span className="filter-label">Horizon</span>
-          <div className="chip-row">
-            <Chip href={`${basePath}${buildQuery({ ...common, horizon: "months" })}`} active={horizon === "months"}>
+          <div className="seg">
+            <SegLink href={`${basePath}${buildQuery({ ...common, horizon: "months" })}`} active={horizon === "months"}>
               Months
-            </Chip>
-            <Chip href={`${basePath}${buildQuery({ ...common, horizon: "years" })}`} active={horizon === "years"}>
+            </SegLink>
+            <SegLink href={`${basePath}${buildQuery({ ...common, horizon: "years" })}`} active={horizon === "years"}>
               Years
-            </Chip>
+            </SegLink>
           </div>
         </div>
       ) : null}
 
       <div className="filter-group">
         <span className="filter-label">Language</span>
-        <div className="chip-row">
+        <div className="seg">
           {(
             [
               ["all", "All"],
-              ["en", "English"],
-              ["ja", "Japanese"],
-              ["zh", "Chinese"],
+              ["en", "EN"],
+              ["ja", "JP"],
+              ["zh", "CN"],
             ] as const
           ).map(([value, label]) => (
-            <Chip
+            <SegLink
               key={value}
               href={`${basePath}${buildQuery({ ...common, lang: value === "all" ? null : value })}`}
               active={lang === value}
             >
               {label}
-            </Chip>
+            </SegLink>
           ))}
         </div>
       </div>
 
       <div className="filter-group">
         <span className="filter-label">Era</span>
-        <div className="chip-row">
+        <div className="seg">
           {(
             [
               ["all", "All"],
@@ -115,31 +115,31 @@ export function FilterBar({
               ["modern", "Modern"],
             ] as const
           ).map(([value, label]) => (
-            <Chip
+            <SegLink
               key={value}
               href={`${basePath}${buildQuery({ ...common, era: value === "all" ? null : value })}`}
               active={era === value}
             >
               {label}
-            </Chip>
+            </SegLink>
           ))}
         </div>
       </div>
 
       <div className="filter-group">
         <span className="filter-label">Budget</span>
-        <div className="chip-row">
-          <Chip href={`${basePath}${buildQuery({ ...common, maxPrice: null })}`} active={maxPrice == null}>
+        <div className="seg">
+          <SegLink href={`${basePath}${buildQuery({ ...common, maxPrice: null })}`} active={maxPrice == null}>
             Any
-          </Chip>
+          </SegLink>
           {budgets.map((cap) => (
-            <Chip
+            <SegLink
               key={cap}
               href={`${basePath}${buildQuery({ ...common, maxPrice: String(cap) })}`}
               active={maxPrice === cap}
             >
               Under {formatMoney(cap, currency)}
-            </Chip>
+            </SegLink>
           ))}
         </div>
       </div>

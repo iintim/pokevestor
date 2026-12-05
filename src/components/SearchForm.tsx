@@ -26,7 +26,14 @@ export function SearchForm({
       />
       <button type="submit">Search</button>
       {q ? (
-        <a className="button" href={`/search${buildQuery({ lang: lang === "all" ? null : lang, era: era === "all" ? null : era, maxPrice: maxPrice != null ? String(maxPrice) : null })}`} style={{ background: "transparent", color: "var(--muted)", border: "1px solid var(--line)" }}>
+        <a
+          className="btn btn-ghost"
+          href={`/search${buildQuery({
+            lang: lang === "all" ? null : lang,
+            era: era === "all" ? null : era,
+            maxPrice: maxPrice != null ? String(maxPrice) : null,
+          })}`}
+        >
           Clear
         </a>
       ) : null}

@@ -16,34 +16,43 @@ type Props = {
 export function PickCard({ card, rank, priceUsd, change30d, currency, displayPrice, place }: Props) {
   const img = imageUrl(card.image, 240);
   return (
-    <article className="pick-card">
-      <Link href={cardHref(card.id)} className="pick-card__media">
-        {img ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={img} alt="" width={240} height={336} loading="lazy" />
-        ) : (
-          <div className="pick-card__placeholder" />
-        )}
-      </Link>
-      <div className="pick-card__body">
-        <div className="pick-card__meta">
-          {place != null ? <span className="pick-card__place">#{place}</span> : null}
-          <span className="lang-badge">{langBadge(card.language)}</span>
+    <Link href={cardHref(card.id)} className="card-row">
+      {img ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={img} alt="" className="card-thumb" width={56} height={78} loading="lazy" />
+      ) : (
+        <div className="card-thumb" />
+      )}
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          {place != null ? <span className="chip chip-teal">#{place}</span> : null}
+          <span className="chip chip-muted">{langBadge(card.language)}</span>
           <PriceStatus priced={priceUsd != null} />
         </div>
-        <h3 className="pick-card__title">
-          <Link href={cardHref(card.id)}>{card.name}</Link>
-        </h3>
-        <p className="pick-card__set">
+        <div className="mt-1 truncate font-semibold">{card.name}</div>
+        <div className="muted truncate text-sm">
           {card.setName} · {card.number}
-        </p>
-        <div className="pick-card__stats">
-          <span>{displayPrice != null ? formatMoney(displayPrice, currency) : "-"}</span>
-          <span className={change30d != null && change30d >= 0 ? "up" : "down"}>{formatPct(change30d)}</span>
-          {rank ? <span className="score">Score {rank.score.toFixed(2)}</span> : null}
+          {card.rarity ? ` · ${card.rarity}` : ""}
         </div>
-        {rank ? <p className="pick-card__why">{rank.rationale}</p> : null}
+        {rank ? (
+          <div className="mt-1 line-clamp-1 text-xs text-[var(--teal)]">{rank.rationale}</div>
+        ) : null}
       </div>
-    </article>
+      <div className="metrics shrink-0 text-right">
+        <div className="price text-lg">
+          {displayPrice != null ? formatMoney(displayPrice, currency) : "-"}
+        </div>
+        {rank ? <div className="muted text-sm">score {rank.score.toFixed(2)}</div> : null}
+        {change30d != null ? (
+          <div
+            className={`text-sm font-semibold ${
+              change30d >= 0 ? "text-[var(--teal)]" : "text-[var(--danger)]"
+            }`}
+          >
+            {formatPct(change30d)}
+          </div>
+        ) : null}
+      </div>
+    </Link>
   );
 }

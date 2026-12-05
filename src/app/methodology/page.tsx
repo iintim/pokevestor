@@ -3,7 +3,7 @@ import { NfaBanner } from "@/components/NfaBanner";
 export default function MethodologyPage() {
   return (
     <article className="prose">
-      <p className="hero__brand">PokeVestor</p>
+      <p className="eyebrow">How ranks work</p>
       <h1>Methodology</h1>
       <NfaBanner />
       <p>

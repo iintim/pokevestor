@@ -30,33 +30,41 @@ export default async function SearchPage({
   });
 
   return (
-    <div className="search-panel">
-      <section className="hero">
-        <p className="hero__brand">PokeVestor</p>
-        <h1>Search the free catalog</h1>
-        <p>English, Japanese, and Chinese cards. Printed names and English names both match.</p>
-        <NfaBanner />
+    <div>
+      <section className="anim-rise">
+        <p className="eyebrow">Catalog search</p>
+        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Search the free catalog</h1>
+        <p className="muted mt-2 max-w-2xl text-lg">
+          English, Japanese, and Chinese cards. Printed names and English names both match.
+        </p>
+        <div className="mt-5">
+          <NfaBanner />
+        </div>
       </section>
 
-      <SearchForm q={q} lang={lang} era={era} maxPrice={maxPrice} />
+      <div className="mt-6">
+        <SearchForm q={q} lang={lang} era={era} maxPrice={maxPrice} />
+      </div>
 
-      <FilterBar
-        basePath="/search"
-        currency={currency}
-        lang={lang}
-        era={era}
-        maxPrice={maxPrice}
-        showFormula={false}
-        q={q}
-      />
+      <div className="mt-5">
+        <FilterBar
+          basePath="/search"
+          currency={currency}
+          lang={lang}
+          era={era}
+          maxPrice={maxPrice}
+          showFormula={false}
+          q={q}
+        />
+      </div>
 
-      {cards.length === 0 ? (
-        <div className="empty-state">
-          <p>No cards matched these filters. Clear the query or widen language / era / budget.</p>
-        </div>
-      ) : (
-        <div className="search-grid">
-          {cards.map((card) => {
+      <div className="panel mt-6 px-4 sm:px-5">
+        {cards.length === 0 ? (
+          <div className="empty-state my-4 text-center">
+            <p>No cards matched these filters. Clear the query or widen language / era / budget.</p>
+          </div>
+        ) : (
+          cards.map((card) => {
             const price = getPrice(card.id);
             return (
               <PickCard
@@ -68,9 +76,9 @@ export default async function SearchPage({
                 displayPrice={price ? usdToDisplay(price.usd, currency) : null}
               />
             );
-          })}
-        </div>
-      )}
+          })
+        )}
+      </div>
     </div>
   );
 }

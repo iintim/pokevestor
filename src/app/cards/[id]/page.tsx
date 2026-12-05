@@ -36,10 +36,9 @@ export default async function CardPage({
 
   return (
     <div>
-      <section className="hero">
-        <p className="hero__brand">PokeVestor</p>
+      <div className="mb-5">
         <NfaBanner />
-      </section>
+      </div>
 
       <div className="detail-layout">
         <div className="detail-art">
@@ -52,29 +51,29 @@ export default async function CardPage({
         </div>
 
         <div className="detail-panel">
-          <div className="pick-card__meta">
-            <span className="lang-badge">{langBadge(card.language)}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="chip chip-muted">{langBadge(card.language)}</span>
             <PriceStatus priced={Boolean(price)} />
-            <span className="price-status">{shortDash(card.variant)}</span>
+            <span className="chip chip-muted">{shortDash(card.variant)}</span>
           </div>
-          <h1>{card.name}</h1>
-          <p className="pick-card__set">
+          <h1 className="text-3xl font-extrabold sm:text-4xl">{card.name}</h1>
+          <p className="muted">
             {card.englishName !== card.name ? `${card.englishName} · ` : ""}
             {card.setName} · {card.number} · {card.rarity || "Unknown rarity"}
           </p>
 
           <div className="stat-row">
             <div className="stat-pill">
-              <strong>{display != null ? formatMoney(display, currency) : "-"}</strong>
-              <span>Free market value</span>
+              <strong className="price">{display != null ? formatMoney(display, currency) : "-"}</strong>
+              <span className="muted text-sm">Free market value</span>
             </div>
             <div className="stat-pill">
               <strong>{formatPct(price?.change30d)}</strong>
-              <span>30-day change</span>
+              <span className="muted text-sm">30-day change</span>
             </div>
             <div className="stat-pill">
               <strong>{price?.sources ?? 0}</strong>
-              <span>Free sources</span>
+              <span className="muted text-sm">Free sources</span>
             </div>
           </div>
 
@@ -84,8 +83,14 @@ export default async function CardPage({
                 This card has no free TCGPlayer / Cardmarket snapshot. It cannot appear in ranked picks until a free
                 feed covers it.
               </p>
-              <p>
-                <Link href="/search">Search similar</Link> · <Link href="/">Browse picks</Link>
+              <p className="mt-2">
+                <Link href="/search" className="text-[var(--teal)] underline">
+                  Search similar
+                </Link>{" "}
+                ·{" "}
+                <Link href="/" className="text-[var(--teal)] underline">
+                  Browse picks
+                </Link>
               </p>
             </div>
           ) : (
@@ -96,21 +101,26 @@ export default async function CardPage({
                   ? `Months rank score ${monthRank.score.toFixed(2)} - ${monthRank.rationale}`
                   : "Not in current months top list."}
               </p>
-              <p>
+              <p className="mt-2">
                 {yearRank
                   ? `Years rank score ${yearRank.score.toFixed(2)} - ${yearRank.rationale}`
                   : "Years outlook needs a longer free archive for this card."}
               </p>
-              <p>
+              <p className="mt-2">
                 Formula{" "}
-                <Link href={`/cards/${encodeURIComponent(card.id)}?formula=v1`}>v1</Link> ·{" "}
-                <Link href={`/cards/${encodeURIComponent(card.id)}?formula=v2`}>v2</Link>
+                <Link href={`/cards/${encodeURIComponent(card.id)}?formula=v1`} className="text-[var(--teal)] underline">
+                  v1
+                </Link>{" "}
+                ·{" "}
+                <Link href={`/cards/${encodeURIComponent(card.id)}?formula=v2`} className="text-[var(--teal)] underline">
+                  v2
+                </Link>
               </p>
             </div>
           )}
 
           <div>
-            <h2 style={{ fontFamily: "var(--font-display)", marginBottom: "0.5rem" }}>Price history</h2>
+            <h2 className="mb-2 text-xl font-bold">Price history</h2>
             <PriceChart data={history} currency={currency} />
           </div>
         </div>

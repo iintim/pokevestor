@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FilterBar } from "@/components/FilterBar";
 import { NfaBanner } from "@/components/NfaBanner";
 import { PickCard } from "@/components/PickCard";
+import { SearchForm } from "@/components/SearchForm";
 import { maxPriceToUsd, usdToDisplay } from "@/lib/budget";
 import { getMappedCard, matchesEra, matchesLang } from "@/lib/data/cards";
 import { getPrice, readMeta, readRanks } from "@/lib/data/store";
@@ -42,65 +43,102 @@ export default async function HomePage({
       };
     })
     .filter(Boolean)
-    .slice(0, 24) as Array<{
+    .slice(0, 40) as Array<{
     rank: (typeof list)[number];
     card: NonNullable<ReturnType<typeof getMappedCard>>;
     price: ReturnType<typeof getPrice>;
     place: number;
   }>;
 
+  const horizonLabel = horizon === "months" ? "90-day" : "1-year";
+
   return (
     <div>
-      <section className="hero">
-        <p className="hero__brand">PokeVestor</p>
-        <h1>Find the best Pokemon cards to invest in</h1>
-        <p>
-          Free English, Japanese, and Chinese catalog plus market snapshots. Rank by months or years with
-          transparent v1 / v2 formulas.
-        </p>
-        <NfaBanner />
+      <section className="panel anim-rise relative overflow-hidden px-5 py-8 sm:px-8 sm:py-10">
+        <div className="hero-glow pointer-events-none absolute inset-0 bg-[radial-gradient(600px_280px_at_75%_20%,rgba(45,212,191,0.18),transparent_65%)]" />
+        <div className="relative max-w-2xl">
+          <p className="eyebrow">Free market data · Signal lab</p>
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">PokeVestor</h1>
+          <p className="mt-3 text-lg text-[var(--text-muted)]">
+            Find the best Pokemon cards to invest in - ranked by multi-horizon signals from free TCGPlayer and
+            Cardmarket feeds across English, Japanese, and Chinese print lines.
+          </p>
+          <p className="mt-3 text-[var(--text-muted)]">
+            Use the filters below to compare Formula v1 / v2, months vs years outlooks, era, language, and budget caps.
+            Every pick is research-only: not financial advice.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href="#top-picks" className="btn btn-gold">
+              View top picks
+            </a>
+            <Link href="/search" className="btn btn-ghost">
+              Search catalog
+            </Link>
+          </div>
+          <div className="mt-6 max-w-xl">
+            <SearchForm q="" lang="all" era="all" maxPrice={null} />
+          </div>
+        </div>
       </section>
 
-      <FilterBar
-        basePath="/"
-        currency={currency}
-        formula={formula}
-        horizon={horizon}
-        lang={lang}
-        era={era}
-        maxPrice={maxPrice}
-      />
+      <div className="anim-rise-delay mt-5">
+        <NfaBanner />
+      </div>
 
-      {picks.length === 0 ? (
-        <div className="empty-state">
-          <p>
-            No picks for this filter set
-            {horizon === "years"
-              ? " - years ranks need longer free history archives, which are still filling in."
-              : "."}{" "}
-            <Link href="/">Clear filters</Link> or try{" "}
-            <Link href="/search">search</Link>.
-          </p>
-          <p>
-            Catalog {meta.totalCards.toLocaleString()} cards · priced {meta.priced.toLocaleString()}.
-          </p>
+      <section id="top-picks" className="mt-10">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="text-3xl font-bold">Top picks</h2>
+            <p className="muted mt-1">
+              Ranked on {horizonLabel} free-market trends · catalog {meta.totalCards.toLocaleString()} cards · priced{" "}
+              {meta.priced.toLocaleString()}
+              {ranks.generatedAt ? ` · ranks as of ${ranks.generatedAt.slice(0, 10)}` : ""}.
+            </p>
+          </div>
         </div>
-      ) : (
-        <div className="picks-grid">
-          {picks.map(({ card, rank, price, place }) => (
-            <PickCard
-              key={card.id}
-              card={card}
-              rank={rank}
-              place={place}
-              priceUsd={price?.usd ?? null}
-              change30d={price?.change30d ?? null}
-              currency={currency}
-              displayPrice={price ? usdToDisplay(price.usd, currency) : null}
-            />
-          ))}
+
+        <div className="mt-5">
+          <FilterBar
+            basePath="/"
+            currency={currency}
+            formula={formula}
+            horizon={horizon}
+            lang={lang}
+            era={era}
+            maxPrice={maxPrice}
+          />
         </div>
-      )}
+
+        <div className="panel mt-6 px-4 sm:px-5">
+          {picks.length === 0 ? (
+            <div className="empty-state my-4 text-center">
+              <p>
+                No picks for this filter set
+                {horizon === "years"
+                  ? " - years ranks need longer free history archives, which are still filling in."
+                  : "."}{" "}
+                <Link href="/" className="text-[var(--teal)] underline">
+                  Clear filters
+                </Link>{" "}
+                or try <Link href="/search" className="text-[var(--teal)] underline">search</Link>.
+              </p>
+            </div>
+          ) : (
+            picks.map(({ card, rank, price, place }) => (
+              <PickCard
+                key={card.id}
+                card={card}
+                rank={rank}
+                place={place}
+                priceUsd={price?.usd ?? null}
+                change30d={price?.change30d ?? null}
+                currency={currency}
+                displayPrice={price ? usdToDisplay(price.usd, currency) : null}
+              />
+            ))
+          )}
+        </div>
+      </section>
     </div>
   );
 }
