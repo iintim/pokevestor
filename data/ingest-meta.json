@@ -1,0 +1,29 @@
+{
+  "catalogs": {
+    "english": {
+      "cards": 25336,
+      "sets": 324
+    },
+    "japanese": {
+      "cards": 28473,
+      "sets": 450
+    },
+    "zh-hans": {
+      "cards": 13472,
+      "sets": 141
+    },
+    "zh-hant": {
+      "cards": 15112,
+      "sets": 136
+    }
+  },
+  "priced": 86092,
+  "totalCards": 109535,
+  "generatedAt": "2026-12-05T22:57:27.309Z",
+  "sources": [
+    "CardCorpus pokemon.cardcorpus.com (CC BY 4.0)",
+    "CardCorpus prices.cardcorpus.com",
+    "Frankfurter / ECB FX"
+  ],
+  "fxDate": "2026-12-04"
+}

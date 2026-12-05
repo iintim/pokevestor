@@ -1,0 +1,33 @@
+{
+  "name": "pokevestor",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint",
+    "ingest:catalog": "tsx scripts/ingest-catalog.ts",
+    "ingest:prices": "tsx scripts/ingest-prices.ts",
+    "compute:ranks": "tsx scripts/compute-ranks.ts",
+    "compress:data": "tsx scripts/compress-data.ts",
+    "ingest:all": "tsx scripts/ingest-catalog.ts && tsx scripts/ingest-prices.ts && tsx scripts/compute-ranks.ts && tsx scripts/compress-data.ts"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20.19.43",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}
