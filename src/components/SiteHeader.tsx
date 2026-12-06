@@ -17,13 +17,13 @@ export function SiteHeader({
   active?: string;
 }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] backdrop-blur-md">
-      <div className="shell flex items-center justify-between gap-4 py-3.5">
-        <Link href="/" className="flex min-w-0 items-baseline gap-2.5">
+    <header className="site-header sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] backdrop-blur-md">
+      <div className="shell site-header__bar">
+        <Link href="/" className="site-header__brand">
           <span className="brand-font text-xl font-extrabold tracking-tight">PokeYield</span>
-          <span className="eyebrow hidden sm:inline">TCG SIGNALS</span>
+          <span className="eyebrow hidden md:inline">TCG SIGNALS</span>
         </Link>
-        <nav className="flex items-center gap-1 text-sm sm:gap-2" aria-label="Primary">
+        <nav className="site-header__nav" aria-label="Primary">
           {NAV.map((item) => {
             const isActive =
               active === item.href ||
@@ -32,18 +32,16 @@ export function SiteHeader({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-full px-2.5 py-1.5 transition-colors ${
-                  isActive
-                    ? "bg-[rgba(148,163,184,0.14)] text-white"
-                    : "text-[var(--text-muted)] hover:text-white"
-                }`}
+                className={`site-header__link${isActive ? " is-active" : ""}`}
               >
                 {item.label}
               </Link>
             );
           })}
-          <CurrencySwitcher currency={currency} />
         </nav>
+        <div className="site-header__currency">
+          <CurrencySwitcher currency={currency} />
+        </div>
       </div>
     </header>
   );
