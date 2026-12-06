@@ -138,7 +138,7 @@ export function FilterBar({
               href={`${basePath}${buildQuery({ ...common, maxPrice: String(cap) })}`}
               active={maxPrice === cap}
             >
-              Under {formatMoney(cap, currency)}
+              Under {formatMoney(cap, currency).replace(/\.00$/, "")}
             </SegLink>
           ))}
         </div>
