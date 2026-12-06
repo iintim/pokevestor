@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "./BrandLogo";
 import { CurrencySwitcher } from "./CurrencySwitcher";
 import type { CurrencyCode } from "@/lib/types";
 
@@ -20,7 +21,7 @@ export function SiteHeader({
     <header className="site-header sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] backdrop-blur-md">
       <div className="shell site-header__bar">
         <Link href="/" className="site-header__brand">
-          <span className="brand-font text-xl font-extrabold tracking-tight">PokeYield</span>
+          <BrandLogo size="sm" />
           <span className="eyebrow hidden md:inline">TCG SIGNALS</span>
         </Link>
         <nav className="site-header__nav" aria-label="Primary">

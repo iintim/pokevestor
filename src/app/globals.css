@@ -12,6 +12,9 @@
   --teal-dim: rgba(45, 212, 191, 0.14);
   --gold: #e8c547;
   --gold-dim: rgba(232, 197, 71, 0.16);
+  --brand-red: #ee1515;
+  --brand-white: #ffffff;
+  --brand-outline: #000000;
   --danger: #f87171;
   --ok: #2dd4bf;
   --radius: 14px;
@@ -194,6 +197,57 @@ h3,
   min-width: 0;
   align-items: baseline;
   gap: 0.65rem;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.18em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.065em var(--brand-outline);
+  paint-order: stroke fill;
+}
+
+.brand-logo__poke {
+  color: var(--brand-red);
+}
+
+.brand-logo__yield {
+  color: var(--brand-white);
+}
+
+a:hover .brand-logo__poke {
+  color: var(--brand-red);
+}
+
+a:hover .brand-logo__yield {
+  color: var(--brand-white);
+}
+
+.brand-logo--sm {
+  font-size: 1.2rem;
+}
+
+.brand-logo--lg {
+  font-size: clamp(2.35rem, 6vw, 3.35rem);
+}
+
+@supports not (paint-order: stroke fill) {
+  .brand-logo {
+    -webkit-text-stroke: 0;
+    text-shadow:
+      -2px -2px 0 var(--brand-outline),
+      2px -2px 0 var(--brand-outline),
+      -2px 2px 0 var(--brand-outline),
+      2px 2px 0 var(--brand-outline),
+      -2px 0 0 var(--brand-outline),
+      2px 0 0 var(--brand-outline),
+      0 -2px 0 var(--brand-outline),
+      0 2px 0 var(--brand-outline);
+  }
 }
 
 .site-header__nav {
