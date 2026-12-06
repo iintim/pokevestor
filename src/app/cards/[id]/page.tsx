@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CardArt } from "@/components/CardArt";
 import { NfaBanner } from "@/components/NfaBanner";
 import { PriceChart } from "@/components/PriceChart";
 import { PriceStatus } from "@/components/PriceStatus";
@@ -32,6 +33,7 @@ export default async function CardPage({
   const yearRank = ranks.years[formula].find((r) => r.id === card.id);
   const history = await fetchCardHistory(card.setId, card.cardId, card.variant, currency);
   const img = imageUrl(card.image, 480);
+  const largeImg = imageUrl(card.image, 960);
   const display = price ? usdToDisplay(price.usd, currency) : null;
 
   return (
@@ -43,8 +45,7 @@ export default async function CardPage({
       <div className="detail-layout">
         <div className="detail-art">
           {img ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={img} alt={card.name} width={480} height={672} />
+            <CardArt src={img} largeSrc={largeImg ?? img} alt={card.name} />
           ) : (
             <div className="detail-art__placeholder" />
           )}
@@ -65,7 +66,7 @@ export default async function CardPage({
           <div className="stat-row">
             <div className="stat-pill">
               <strong className="price">{display != null ? formatMoney(display, currency) : "-"}</strong>
-              <span className="muted text-sm">Free market value</span>
+              <span className="muted text-sm">Market value</span>
             </div>
             <div className="stat-pill">
               <strong>{formatPct(price?.change30d)}</strong>
@@ -73,15 +74,15 @@ export default async function CardPage({
             </div>
             <div className="stat-pill">
               <strong>{price?.sources ?? 0}</strong>
-              <span className="muted text-sm">Free sources</span>
+              <span className="muted text-sm">Sources</span>
             </div>
           </div>
 
           {!price ? (
             <div className="empty-state">
               <p>
-                This card has no free TCGPlayer / Cardmarket snapshot. It cannot appear in ranked picks until a free
-                feed covers it.
+                This card does not have a market snapshot yet, so it cannot appear in ranked picks until pricing covers
+                it.
               </p>
               <p className="mt-2">
                 <Link href="/search" className="text-[var(--teal)] underline">
@@ -104,7 +105,7 @@ export default async function CardPage({
               <p className="mt-2">
                 {yearRank
                   ? `Years rank score ${yearRank.score.toFixed(2)} - ${yearRank.rationale}`
-                  : "Years outlook needs a longer free archive for this card."}
+                  : "Years outlook needs a longer price history for this card."}
               </p>
               <p className="mt-2">
                 Formula{" "}

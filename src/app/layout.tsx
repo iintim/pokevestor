@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s · PokeYield",
   },
   description:
-    "Find the best Pokemon cards to invest in using free EN, JP, and Chinese market data. Not financial advice.",
+    "Find the best Pokemon cards to invest in using EN, JP, and Chinese market data. Research only — do your own homework.",
   applicationName: "PokeYield",
   icons: {
     icon: [
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "PokeYield - Pokemon card investment picks",
     description:
-      "Find the best Pokemon cards to invest in using free EN, JP, and Chinese market data. Not financial advice.",
+      "Find the best Pokemon cards to invest in using EN, JP, and Chinese market data. Research only — do your own homework.",
     url: "https://pokeyield.co.uk",
     siteName: "PokeYield",
     type: "website",
