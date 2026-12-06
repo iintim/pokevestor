@@ -19,9 +19,31 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "PokeYield - Pokemon card investment picks",
+  metadataBase: new URL("https://pokeyield.co.uk"),
+  title: {
+    default: "PokeYield - Pokemon card investment picks",
+    template: "%s · PokeYield",
+  },
   description:
     "Find the best Pokemon cards to invest in using free EN, JP, and Chinese market data. Not financial advice.",
+  applicationName: "PokeYield",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "32x32" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  openGraph: {
+    title: "PokeYield - Pokemon card investment picks",
+    description:
+      "Find the best Pokemon cards to invest in using free EN, JP, and Chinese market data. Not financial advice.",
+    url: "https://pokeyield.co.uk",
+    siteName: "PokeYield",
+    type: "website",
+  },
 };
 
 async function Header() {
