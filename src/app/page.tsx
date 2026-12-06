@@ -68,7 +68,7 @@ export default async function HomePage({
           </p>
           <p className="mt-3 text-[var(--text-muted)]">
             Use the filters below to compare Formula v1 / v2, months vs years outlooks, era, language, and budget caps.
-            Every pick is for research only — please do your own homework before buying.
+            Every pick is for research only — please do your own research.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="#top-picks" className="btn btn-gold">
