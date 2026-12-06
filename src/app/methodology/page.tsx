@@ -7,8 +7,8 @@ export default function MethodologyPage() {
       <h1>Methodology</h1>
       <NfaBanner />
       <p>
-        PokeYield ranks Pokemon TCG cards using free public catalog and market snapshots. It is a research aid, not a
-        prediction engine and not financial advice.
+        PokeYield ranks Pokemon TCG cards using public catalog and market snapshots. It is a research aid — helpful for
+        exploring ideas, not a prediction engine or personal investment advice.
       </p>
 
       <h2>Data</h2>
@@ -48,7 +48,7 @@ export default function MethodologyPage() {
 
       <h2>Gaps</h2>
       <p>
-        Not every catalog card has a free price. Years ranks stay sparse until free archives cover enough history.
+        Not every catalog card has a market price yet. Years ranks stay sparse until longer history is available.
         Confidence labels and pick journals are planned later once more snapshots accumulate.
       </p>
     </article>

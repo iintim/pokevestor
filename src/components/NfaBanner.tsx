@@ -1,7 +1,8 @@
 export function NfaBanner() {
   return (
     <p className="nfa-banner" role="note">
-      Not financial advice. Rankings use free public market snapshots and heuristics - do your own research.
+      Just a research tool — rankings are based on public market snapshots and simple signals, so please do your own
+      homework before buying.
     </p>
   );
 }
