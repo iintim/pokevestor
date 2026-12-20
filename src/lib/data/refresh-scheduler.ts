@@ -50,11 +50,11 @@ async function runRefresh() {
   try {
     const meta = await refreshLiveData();
     console.log(
-      `[pokevestor] refreshed catalog/prices as of ${meta.generatedAt} (${meta.totalCards} cards, ${meta.priced} priced)`,
+      `[pokeyield] refreshed catalog/prices as of ${meta.generatedAt} (${meta.totalCards} cards, ${meta.priced} priced)`,
     );
   } catch (err) {
     s.lastError = err instanceof Error ? err.message : String(err);
-    console.error("[pokevestor] refresh failed", err);
+    console.error("[pokeyield] refresh failed", err);
   } finally {
     s.running = null;
   }

@@ -1,4 +1,4 @@
-# PokeVestor
+# PokeYield
 
 Find the best Pokemon cards to invest in using free English, Japanese, and Chinese catalog + market snapshots.
 
@@ -29,4 +29,4 @@ npm run start
 - Typeahead search with prefix and fuzzy matching
 - Daily in-process refresh of the free CardCorpus catalog and prices
 
-The published host has no durable disk and no cron. On server start (and about every day while the process stays up), PokeVestor re-fetches CardCorpus + Frankfurter into memory so the as-of date can move without a manual republish. If a restart happens, the bundled snapshot is served until the next refresh finishes.
+The live site is https://pokeyield.co.uk and deploys from `main` on Vercel. On server start (and about every day while the process stays up), PokeYield re-fetches CardCorpus + Frankfurter into memory so the as-of date can move without a manual republish. If a restart happens, the bundled snapshot is served until the next refresh finishes.

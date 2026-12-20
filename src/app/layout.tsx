@@ -20,31 +20,34 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://pokeyield.co.uk"),
   title: {
-    default: "PokeVestor - Pokemon card investment picks",
-    template: "%s · PokeVestor",
+    default: "PokeYield - Pokemon card investment picks",
+    template: "%s · PokeYield",
   },
   description:
     "Find the best Pokemon cards to invest in using EN, JP, and Chinese market data. Research only.",
-  applicationName: "PokeVestor",
+  applicationName: "PokeYield",
   icons: {
+    // Cache-busted paths so Google/search engines pick up the PY favicon instead of an old Next.js default.
     icon: [
-      { url: "/icon-48.png?v=pv1", type: "image/png", sizes: "48x48" },
-      { url: "/icon.png?v=pv1", type: "image/png", sizes: "32x32" },
-      { url: "/favicon.ico?v=pv1", sizes: "any" },
-      { url: "/icon-192.png?v=pv1", type: "image/png", sizes: "192x192" },
-      { url: "/icon-512.png?v=pv1", type: "image/png", sizes: "512x512" },
+      { url: "/icon-48.png?v=py3", type: "image/png", sizes: "48x48" },
+      { url: "/icon.png?v=py3", type: "image/png", sizes: "32x32" },
+      { url: "/favicon.ico?v=py3", sizes: "any" },
+      { url: "/icon-192.png?v=py3", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512.png?v=py3", type: "image/png", sizes: "512x512" },
     ],
-    apple: [{ url: "/apple-icon.png?v=pv1", sizes: "180x180", type: "image/png" }],
-    shortcut: [{ url: "/favicon.ico?v=pv1" }],
+    apple: [{ url: "/apple-icon.png?v=py3", sizes: "180x180", type: "image/png" }],
+    shortcut: [{ url: "/favicon.ico?v=py3" }],
   },
   openGraph: {
-    title: "PokeVestor - Pokemon card investment picks",
+    title: "PokeYield - Pokemon card investment picks",
     description:
       "Find the best Pokemon cards to invest in using EN, JP, and Chinese market data. Research only.",
-    siteName: "PokeVestor",
+    url: "https://pokeyield.co.uk",
+    siteName: "PokeYield",
     type: "website",
-    images: [{ url: "/icon-512.png?v=pv1", width: 512, height: 512, alt: "PokeVestor" }],
+    images: [{ url: "/icon-512.png?v=py3", width: 512, height: 512, alt: "PokeYield" }],
   },
 };
 

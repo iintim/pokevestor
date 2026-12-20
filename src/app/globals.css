@@ -215,7 +215,7 @@ h3,
   color: var(--brand-red);
 }
 
-.brand-logo__vestor {
+.brand-logo__yield {
   color: var(--brand-white);
 }
 
@@ -223,7 +223,7 @@ a:hover .brand-logo__poke {
   color: var(--brand-red);
 }
 
-a:hover .brand-logo__vestor {
+a:hover .brand-logo__yield {
   color: var(--brand-white);
 }
 
