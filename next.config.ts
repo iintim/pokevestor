@@ -11,6 +11,17 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async headers() {
+    const iconCache = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
+    return [
+      { source: "/favicon.ico", headers: iconCache },
+      { source: "/icon.png", headers: iconCache },
+      { source: "/icon-48.png", headers: iconCache },
+      { source: "/icon-192.png", headers: iconCache },
+      { source: "/icon-512.png", headers: iconCache },
+      { source: "/apple-icon.png", headers: iconCache },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
