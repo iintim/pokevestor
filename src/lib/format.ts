@@ -76,14 +76,14 @@ export function plainRankNote(
   const pct = Math.round(raw * 100);
   const move = capped
     ? raw > 0
-      ? `Up a lot ${when}`
-      : `Down a lot ${when}`
+      ? `Up sharply ${when}`
+      : `Down sharply ${when}`
     : pct > 0
       ? `Up ${pct}% ${when}`
       : pct < 0
         ? `Down ${Math.abs(pct)}% ${when}`
         : `Little change ${when}`;
-  const jumpy = rank.volatility >= 1.2 ? "price has been jumpy" : "price has been fairly steady";
+  const jumpy = rank.volatility >= 1.2 ? "price has been uneven" : "price has been steady";
   return `${move} · ${jumpy}`;
 }
 

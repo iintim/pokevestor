@@ -108,11 +108,11 @@ export default async function CardPage({
               <p className="mt-2">
                 Ranking{" "}
                 <Link href={`/cards/${encodeURIComponent(card.id)}?formula=v1`} className="text-[var(--teal)] underline">
-                  Simple
+                  V1
                 </Link>{" "}
                 ·{" "}
                 <Link href={`/cards/${encodeURIComponent(card.id)}?formula=v2`} className="text-[var(--teal)] underline">
-                  Extra
+                  V2
                 </Link>
               </p>
             </div>

@@ -63,8 +63,8 @@ export default async function HomePage({
             <BrandLogo size="lg" />
           </h1>
           <p className="mt-3 text-lg text-[var(--text-muted)]">
-            Look up Pokemon card prices and see which cards have been moving lately. Search by name, or browse the daily
-            list.
+            Look up Pokemon card prices, and see the cards PokeYield predicts are the best to invest in. Search by name,
+            or browse the daily investment picks.
           </p>
           <p className="mt-3 text-[var(--text-muted)]">
             You can filter by language, older or newer cards, and budget. Prices refresh about once a day. This is not
@@ -72,7 +72,7 @@ export default async function HomePage({
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="#top-picks" className="btn btn-gold">
-              View the list
+              View investment picks
             </a>
             <Link href="/search" className="btn btn-ghost">
               Search cards
@@ -91,7 +91,7 @@ export default async function HomePage({
       <section id="top-picks" className="mt-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-3xl font-bold">Daily list</h2>
+            <h2 className="text-3xl font-bold">Investment picks</h2>
             <p className="muted mt-1">
               {timeLabel === "recent" ? "Recent price moves" : "Longer-term price moves"}
               {meta.generatedAt ? ` as of ${meta.generatedAt.slice(0, 10)}.` : "."}{" "}

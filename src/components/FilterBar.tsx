@@ -60,10 +60,10 @@ export function FilterBar({
           <span className="filter-label">Ranking</span>
           <div className="seg">
             <SegLink href={`${basePath}${buildQuery({ ...common, formula: "v1" })}`} active={formula === "v1"}>
-              Simple
+              V1
             </SegLink>
             <SegLink href={`${basePath}${buildQuery({ ...common, formula: "v2" })}`} active={formula === "v2"}>
-              Extra
+              V2
             </SegLink>
           </div>
         </div>

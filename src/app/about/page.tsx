@@ -11,8 +11,8 @@ export default async function AboutPage() {
       <h1>About</h1>
       <NfaBanner />
       <p>
-        PokeYield is a simple site for looking at Pokemon card prices. You can search the catalog and browse a daily list
-        of cards that stand out.
+        PokeYield is a site for looking up Pokemon card prices and for seeing which cards it predicts are the best to
+        invest in. You can search the catalog and browse the daily investment picks.
       </p>
       <p>
         The catalog was last updated

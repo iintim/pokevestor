@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     default: "PokeYield - Pokemon card prices",
     template: "%s · PokeYield",
   },
-  description: "Look up Pokemon card prices and browse a daily list. Not financial advice.",
+  description: "Look up Pokemon card prices and see predicted investment picks. Not financial advice.",
   applicationName: "PokeYield",
   icons: {
     // Cache-busted paths so Google/search engines pick up the PY favicon instead of an old Next.js default.
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "PokeYield - Pokemon card prices",
-    description: "Look up Pokemon card prices and browse a daily list. Not financial advice.",
+    description: "Look up Pokemon card prices and see predicted investment picks. Not financial advice.",
     url: "https://pokeyield.co.uk",
     siteName: "PokeYield",
     type: "website",

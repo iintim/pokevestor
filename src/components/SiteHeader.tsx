@@ -4,7 +4,7 @@ import { CurrencySwitcher } from "./CurrencySwitcher";
 import type { CurrencyCode } from "@/lib/types";
 
 const NAV = [
-  { href: "/", label: "Daily list" },
+  { href: "/", label: "Investment picks" },
   { href: "/search", label: "Search" },
   { href: "/methodology", label: "How it works" },
   { href: "/about", label: "About" },
@@ -22,7 +22,7 @@ export function SiteHeader({
       <div className="shell site-header__bar">
         <Link href="/" className="site-header__brand">
           <BrandLogo size="sm" />
-          <span className="eyebrow hidden md:inline">Card prices</span>
+          <span className="eyebrow hidden md:inline">Prices and picks</span>
         </Link>
         <nav className="site-header__nav" aria-label="Primary">
           {NAV.map((item) => {
