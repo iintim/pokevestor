@@ -9,6 +9,18 @@ export function shortDash(value: string | null | undefined): string {
     .replace(/(\w)-(\w)/g, "$1-$2");
 }
 
+export function formatVariant(variant: string | null | undefined): string {
+  if (!variant || variant === "default") return "";
+  return variant
+    .split("-")
+    .map((part) => {
+      if (part === "1st" || part === "first") return "1st";
+      if (part === "edition") return "Edition";
+      return part.charAt(0).toUpperCase() + part.slice(1);
+    })
+    .join(" ");
+}
+
 export function langBadge(language: string): string {
   switch (language) {
     case "en":

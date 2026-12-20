@@ -26,3 +26,7 @@ npm run start
 - Budget filter: Under $X in the selected currency
 - Currency switcher: USD, GBP, EUR, CAD, AUD, JPY
 - Formula tabs: v1 (`trend - volatility + liquidity`) and v2 (+ popularity / type / set / pattern)
+- Typeahead search with prefix and fuzzy matching
+- Daily in-process refresh of the free CardCorpus catalog and prices
+
+The published host has no durable disk and no cron. On server start (and about every day while the process stays up), PokeYield re-fetches CardCorpus + Frankfurter into memory so the as-of date can move without a manual republish. If a restart happens, the bundled snapshot is served until the next refresh finishes.

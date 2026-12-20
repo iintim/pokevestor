@@ -6,6 +6,7 @@ import { PickCard } from "@/components/PickCard";
 import { SearchForm } from "@/components/SearchForm";
 import { maxPriceToUsd, usdToDisplay } from "@/lib/budget";
 import { getMappedCard, matchesEra, matchesLang } from "@/lib/data/cards";
+import { kickRefreshIfStale } from "@/lib/data/refresh-scheduler";
 import { getPrice, readMeta, readRanks } from "@/lib/data/store";
 import { getActiveCurrency } from "@/lib/currency";
 import { parseEra, parseFormula, parseHorizon, parseLang, parseMaxPrice } from "@/lib/filters";
@@ -23,6 +24,7 @@ export default async function HomePage({
   const maxPrice = parseMaxPrice(typeof sp.maxPrice === "string" ? sp.maxPrice : undefined);
   const currency = await getActiveCurrency();
   const maxUsd = maxPriceToUsd(maxPrice, currency);
+  void kickRefreshIfStale();
 
   const ranks = readRanks();
   const list = ranks[horizon][formula];
@@ -55,7 +57,7 @@ export default async function HomePage({
 
   return (
     <div>
-      <section className="panel anim-rise relative overflow-hidden px-5 py-8 sm:px-8 sm:py-10">
+      <section className="panel hero-panel anim-rise relative overflow-visible px-5 py-8 sm:px-8 sm:py-10">
         <div className="hero-glow pointer-events-none absolute inset-0 bg-[radial-gradient(600px_280px_at_75%_20%,rgba(45,212,191,0.18),transparent_65%)]" />
         <div className="relative max-w-2xl">
           <p className="eyebrow">Market data · Signal lab</p>
@@ -79,7 +81,7 @@ export default async function HomePage({
             </Link>
           </div>
           <div className="mt-6 max-w-xl">
-            <SearchForm q="" lang="all" era="all" maxPrice={null} />
+            <SearchForm q="" lang="all" era="all" maxPrice={null} currency={currency} />
           </div>
         </div>
       </section>
@@ -95,6 +97,7 @@ export default async function HomePage({
             <p className="muted mt-1">
               Ranked on {horizonLabel} market trends · catalog {meta.totalCards.toLocaleString()} cards · priced{" "}
               {meta.priced.toLocaleString()}
+              {meta.generatedAt ? ` · prices as of ${meta.generatedAt.slice(0, 10)}` : ""}
               {ranks.generatedAt ? ` · ranks as of ${ranks.generatedAt.slice(0, 10)}` : ""}.
             </p>
           </div>

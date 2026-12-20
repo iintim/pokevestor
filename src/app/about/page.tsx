@@ -1,7 +1,11 @@
+import { connection } from "next/server";
 import { NfaBanner } from "@/components/NfaBanner";
+import { kickRefreshIfStale } from "@/lib/data/refresh-scheduler";
 import { readMeta } from "@/lib/data/store";
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  await connection();
+  void kickRefreshIfStale();
   const meta = readMeta();
   return (
     <article className="prose">
@@ -13,8 +17,9 @@ export default function AboutPage() {
         public data.
       </p>
       <p>
-        Catalog coverage at last ingest: {meta.totalCards.toLocaleString()} card rows across English, Japanese, and
-        Chinese print lines, with {meta.priced.toLocaleString()} free-priced variants.
+        Catalog coverage at last refresh: {meta.totalCards.toLocaleString()} card rows across English, Japanese, and
+        Chinese print lines, with {meta.priced.toLocaleString()} free-priced variants
+        {meta.generatedAt ? ` (as of ${meta.generatedAt.slice(0, 10)})` : ""}.
       </p>
       <h2>Credits</h2>
       <ul>

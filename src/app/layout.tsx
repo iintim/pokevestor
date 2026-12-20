@@ -4,6 +4,7 @@ import { DM_Sans, Syne } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getActiveCurrency } from "@/lib/currency";
+import { kickRefreshIfStale } from "@/lib/data/refresh-scheduler";
 import "./globals.css";
 
 const syne = Syne({
@@ -56,6 +57,7 @@ async function Header() {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  void kickRefreshIfStale();
   return (
     <html lang="en" className={`${syne.variable} ${dmSans.variable} h-full antialiased`}>
       <body className="site-shell">

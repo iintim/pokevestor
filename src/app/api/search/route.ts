@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { maxPriceToUsd } from "@/lib/budget";
+import { maxPriceToUsd, usdToDisplay } from "@/lib/budget";
+import { kickRefreshIfStale } from "@/lib/data/refresh-scheduler";
 import { searchCards } from "@/lib/data/cards";
 import { getPrice } from "@/lib/data/store";
 import { parseEra, parseLang, parseMaxPrice } from "@/lib/filters";
@@ -8,8 +9,9 @@ import type { CurrencyCode } from "@/lib/types";
 import { CURRENCIES } from "@/lib/currency-shared";
 
 export async function GET(request: Request) {
+  void kickRefreshIfStale();
   const { searchParams } = new URL(request.url);
-  const q = searchParams.get("q") ?? "";
+  const q = (searchParams.get("q") ?? "").slice(0, 80);
   const lang = parseLang(searchParams.get("lang") ?? undefined);
   const era = parseEra(searchParams.get("era") ?? undefined);
   const maxPrice = parseMaxPrice(searchParams.get("maxPrice") ?? undefined);
@@ -22,7 +24,7 @@ export async function GET(request: Request) {
     lang,
     era,
     maxPriceUsd: maxUsd,
-    limit: 24,
+    limit: 12,
   });
 
   return NextResponse.json({
@@ -34,10 +36,12 @@ export async function GET(request: Request) {
         englishName: card.englishName,
         setName: card.setName,
         number: card.number,
+        variant: card.variant,
         language: card.language,
         badge: langBadge(card.language),
         priced: Boolean(price),
         usd: price?.usd ?? null,
+        displayPrice: price ? usdToDisplay(price.usd, currency) : null,
         image: imageUrl(card.image, 240),
       };
     }),

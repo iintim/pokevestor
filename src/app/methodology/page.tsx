@@ -16,6 +16,7 @@ export default function MethodologyPage() {
         <li>Catalog: CardCorpus open JSON for English, Japanese, Chinese Simplified, and Traditional Chinese.</li>
         <li>Prices: CardCorpus free TCGPlayer (USD) and Cardmarket (EUR) daily snapshots.</li>
         <li>FX: Frankfurter / ECB rates, cached for display in USD, GBP, EUR, CAD, AUD, and JPY.</li>
+        <li>Refresh: the live site re-pulls the free catalog and prices about once a day so the as-of date stays current.</li>
       </ul>
 
       <h2>Formula v1</h2>

@@ -1,6 +1,7 @@
 import { shortDash, isVintage } from "../format";
+import { rankSearchHits, toSearchDoc, type SearchDoc } from "../search/match";
 import type { EraFilter, LangFilter, SlimCard } from "../types";
-import { getCard, getPrice, readCards } from "./store";
+import { getCard, getDataGeneration, getPrice, readCards } from "./store";
 
 export function mapCard(card: SlimCard): SlimCard {
   return {
@@ -27,6 +28,20 @@ export function matchesEra(card: SlimCard, era: EraFilter): boolean {
   return era === "vintage" ? vintage : !vintage;
 }
 
+const searchGlobal = globalThis as typeof globalThis & {
+  __pokeyieldSearchDocs?: SearchDoc[] | null;
+  __pokeyieldSearchGen?: number;
+};
+
+function getSearchDocs(): SearchDoc[] {
+  const gen = getDataGeneration();
+  if (!searchGlobal.__pokeyieldSearchDocs || searchGlobal.__pokeyieldSearchGen !== gen) {
+    searchGlobal.__pokeyieldSearchDocs = readCards().map((raw) => toSearchDoc(mapCard(raw)));
+    searchGlobal.__pokeyieldSearchGen = gen;
+  }
+  return searchGlobal.__pokeyieldSearchDocs;
+}
+
 export function searchCards(opts: {
   q?: string;
   lang?: LangFilter;
@@ -35,14 +50,14 @@ export function searchCards(opts: {
   pricedOnly?: boolean;
   limit?: number;
 }): SlimCard[] {
-  const q = (opts.q ?? "").trim().toLowerCase();
+  const q = (opts.q ?? "").trim();
   const lang = opts.lang ?? "all";
   const era = opts.era ?? "all";
   const limit = opts.limit ?? 48;
-  const out: SlimCard[] = [];
 
-  for (const raw of readCards()) {
-    const card = mapCard(raw);
+  const filtered: SearchDoc[] = [];
+  for (const doc of getSearchDocs()) {
+    const card = doc.card;
     if (!matchesLang(card, lang)) continue;
     if (!matchesEra(card, era)) continue;
 
@@ -51,17 +66,11 @@ export function searchCards(opts: {
     if (opts.maxPriceUsd != null) {
       if (!price || price.usd >= opts.maxPriceUsd) continue;
     }
-
-    if (q) {
-      const hay = `${card.name} ${card.englishName} ${card.setName} ${card.number} ${card.rarity}`.toLowerCase();
-      if (!hay.includes(q)) continue;
-    }
-
-    out.push(card);
-    if (out.length >= limit) break;
+    filtered.push(doc);
   }
 
-  return out;
+  if (!q) return filtered.slice(0, limit).map((d) => d.card);
+  return rankSearchHits(q, filtered, limit);
 }
 
 export function getMappedCard(id: string): SlimCard | undefined {

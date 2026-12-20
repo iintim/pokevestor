@@ -4,7 +4,8 @@ import { PickCard } from "@/components/PickCard";
 import { SearchForm } from "@/components/SearchForm";
 import { maxPriceToUsd, usdToDisplay } from "@/lib/budget";
 import { searchCards } from "@/lib/data/cards";
-import { getPrice } from "@/lib/data/store";
+import { kickRefreshIfStale } from "@/lib/data/refresh-scheduler";
+import { getPrice, readMeta } from "@/lib/data/store";
 import { getActiveCurrency } from "@/lib/currency";
 import { parseEra, parseLang, parseMaxPrice } from "@/lib/filters";
 
@@ -20,6 +21,8 @@ export default async function SearchPage({
   const maxPrice = parseMaxPrice(typeof sp.maxPrice === "string" ? sp.maxPrice : undefined);
   const currency = await getActiveCurrency();
   const maxUsd = maxPriceToUsd(maxPrice, currency);
+  void kickRefreshIfStale();
+  const meta = readMeta();
 
   const cards = searchCards({
     q,
@@ -36,6 +39,7 @@ export default async function SearchPage({
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Search the free catalog</h1>
         <p className="muted mt-2 max-w-2xl text-lg">
           English, Japanese, and Chinese cards. Printed names and English names both match.
+          {meta.generatedAt ? ` Prices as of ${meta.generatedAt.slice(0, 10)}.` : ""}
         </p>
         <div className="mt-5">
           <NfaBanner />
@@ -43,7 +47,7 @@ export default async function SearchPage({
       </section>
 
       <div className="mt-6">
-        <SearchForm q={q} lang={lang} era={era} maxPrice={maxPrice} />
+        <SearchForm q={q} lang={lang} era={era} maxPrice={maxPrice} currency={currency} />
       </div>
 
       <div className="mt-5">
