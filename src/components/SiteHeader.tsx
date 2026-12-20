@@ -4,7 +4,7 @@ import { CurrencySwitcher } from "./CurrencySwitcher";
 import type { CurrencyCode } from "@/lib/types";
 
 const NAV = [
-  { href: "/", label: "Investment picks" },
+  { href: "/", label: "Picks" },
   { href: "/search", label: "Search" },
   { href: "/methodology", label: "How it works" },
   { href: "/about", label: "About" },
