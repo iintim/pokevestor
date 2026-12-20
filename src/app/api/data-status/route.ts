@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
-import { kickRefreshIfStale, getRefreshStatus } from "@/lib/data/refresh-scheduler";
+import { canRefreshInProcess, getRefreshStatus, kickRefreshIfStale } from "@/lib/data/refresh-scheduler";
 import { readMeta, readRanks } from "@/lib/data/store";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
-  void kickRefreshIfStale();
+  // Long-lived Node hosts can finish an in-memory refresh. Vercel cannot persist it.
+  if (canRefreshInProcess()) {
+    void kickRefreshIfStale();
+  }
   const meta = readMeta();
   const ranks = readRanks();
   const status = getRefreshStatus();

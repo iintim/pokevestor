@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { maxPriceToUsd, usdToDisplay } from "@/lib/budget";
-import { kickRefreshIfStale } from "@/lib/data/refresh-scheduler";
 import { searchCards } from "@/lib/data/cards";
 import { getPrice } from "@/lib/data/store";
 import { parseEra, parseLang, parseMaxPrice } from "@/lib/filters";
@@ -9,7 +8,6 @@ import type { CurrencyCode } from "@/lib/types";
 import { CURRENCIES } from "@/lib/currency-shared";
 
 export async function GET(request: Request) {
-  void kickRefreshIfStale();
   const { searchParams } = new URL(request.url);
   const q = (searchParams.get("q") ?? "").slice(0, 80);
   const lang = parseLang(searchParams.get("lang") ?? undefined);

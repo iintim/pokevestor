@@ -27,6 +27,6 @@ npm run start
 - Currency switcher: USD, GBP, EUR, CAD, AUD, JPY
 - Formula tabs: v1 (`trend - volatility + liquidity`) and v2 (+ popularity / type / set / pattern)
 - Typeahead search with prefix and fuzzy matching
-- Daily in-process refresh of the free CardCorpus catalog and prices
+- Daily refresh of the free CardCorpus catalog and prices
 
-The live site is https://pokeyield.co.uk and deploys from `main` on Vercel. On server start (and about every day while the process stays up), PokeYield re-fetches CardCorpus + Frankfurter into memory so the as-of date can move without a manual republish. If a restart happens, the bundled snapshot is served until the next refresh finishes.
+The live site is https://pokeyield.co.uk and deploys from `main` on Vercel. Vercel functions cannot keep a refreshed catalog in memory or on disk after a request ends, and the snapshot is too large for the 2 MB shared cache. The daily GitHub Action re-ingests the free feeds, commits the snapshot to `main`, and Vercel redeploys so the live as-of date moves. A long-lived `next start` process can still refresh in memory between deploys.

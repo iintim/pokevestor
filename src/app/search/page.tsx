@@ -4,7 +4,6 @@ import { PickCard } from "@/components/PickCard";
 import { SearchForm } from "@/components/SearchForm";
 import { maxPriceToUsd, usdToDisplay } from "@/lib/budget";
 import { searchCards } from "@/lib/data/cards";
-import { kickRefreshIfStale } from "@/lib/data/refresh-scheduler";
 import { getPrice, readMeta } from "@/lib/data/store";
 import { getActiveCurrency } from "@/lib/currency";
 import { parseEra, parseLang, parseMaxPrice } from "@/lib/filters";
@@ -21,7 +20,6 @@ export default async function SearchPage({
   const maxPrice = parseMaxPrice(typeof sp.maxPrice === "string" ? sp.maxPrice : undefined);
   const currency = await getActiveCurrency();
   const maxUsd = maxPriceToUsd(maxPrice, currency);
-  void kickRefreshIfStale();
   const meta = readMeta();
 
   const cards = searchCards({

@@ -1,11 +1,9 @@
 import { connection } from "next/server";
 import { NfaBanner } from "@/components/NfaBanner";
-import { kickRefreshIfStale } from "@/lib/data/refresh-scheduler";
 import { readMeta } from "@/lib/data/store";
 
 export default async function AboutPage() {
   await connection();
-  void kickRefreshIfStale();
   const meta = readMeta();
   return (
     <article className="prose">

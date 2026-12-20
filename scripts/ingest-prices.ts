@@ -29,7 +29,9 @@ type VariantPrice = {
 
 async function fetchJson<T>(url: string): Promise<T> {
   for (let attempt = 0; attempt < 4; attempt++) {
-    const res = await fetch(url, { headers: { Accept: "application/json" } });
+    const res = await fetch(url, {
+      headers: { Accept: "application/json", "User-Agent": "PokeYield/1.0" },
+    });
     if (res.ok) return (await res.json()) as T;
     if (res.status >= 500 || res.status === 429) {
       await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));

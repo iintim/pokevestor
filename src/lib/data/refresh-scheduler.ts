@@ -25,6 +25,11 @@ function state(): RefreshState {
   return globalState.__pokevestorRefresh;
 }
 
+/** Vercel isolates freeze after the response and cannot keep an in-memory snapshot. */
+export function canRefreshInProcess(): boolean {
+  return !process.env.VERCEL;
+}
+
 export function isDataStale(now = Date.now()): boolean {
   const generatedAt = readMeta().generatedAt;
   if (!generatedAt) return true;
@@ -62,6 +67,7 @@ async function runRefresh() {
 
 export function kickRefreshIfStale() {
   if (process.env.NEXT_PHASE === "phase-production-build") return Promise.resolve();
+  if (!canRefreshInProcess()) return Promise.resolve();
   const s = state();
   if (s.running) return s.running;
   if (!isDataStale()) return Promise.resolve();
@@ -74,6 +80,7 @@ export function kickRefreshIfStale() {
 }
 
 export function startDailyRefresh() {
+  if (!canRefreshInProcess()) return;
   const s = state();
   void kickRefreshIfStale();
   if (s.timer) return;

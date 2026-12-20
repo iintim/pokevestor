@@ -11,7 +11,9 @@ const HISTORY_CONCURRENCY = 8;
 async function fetchHistory(setId: string, cardId: string): Promise<{ trend365: number | null; vol: number | null }> {
   const url = `https://prices.cardcorpus.com/history/${setId}/${cardId}.json`;
   try {
-    const res = await fetch(url, { headers: { Accept: "application/json" } });
+    const res = await fetch(url, {
+      headers: { Accept: "application/json", "User-Agent": "PokeYield/1.0" },
+    });
     if (!res.ok) return { trend365: null, vol: null };
     const data = (await res.json()) as {
       copies?: Record<string, { tcgplayer?: Array<number | null>; cardmarket?: Array<number | null> }>;
