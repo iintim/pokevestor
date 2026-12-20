@@ -4,16 +4,16 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
-        <p>PokeYield · Research only · CardCorpus market data</p>
+        <p>PokeYield · Not financial advice</p>
         <p>
-          Card data and market snapshots from{" "}
+          Card and price data from{" "}
           <a href="https://www.cardcorpus.com/" rel="noreferrer" target="_blank">
             CardCorpus
           </a>{" "}
-          (CC BY 4.0). FX via Frankfurter / ECB. Built by Tim Tran.
+          (CC BY 4.0). Currency rates from Frankfurter and the European Central Bank. Built by Tim Tran.
         </p>
         <p className="site-footer__links">
-          <Link href="/methodology">Methodology</Link>
+          <Link href="/methodology">How it works</Link>
           <Link href="/about">About</Link>
         </p>
       </div>

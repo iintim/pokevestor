@@ -11,13 +11,13 @@ export default async function AboutPage() {
       <h1>About</h1>
       <NfaBanner />
       <p>
-        PokeYield helps collectors explore which Pokemon cards look interesting as investment research using only free
-        public data.
+        PokeYield is a simple site for looking at Pokemon card prices. You can search the catalog and browse a daily list
+        of cards that stand out.
       </p>
       <p>
-        Catalog coverage at last refresh: {meta.totalCards.toLocaleString()} card rows across English, Japanese, and
-        Chinese print lines, with {meta.priced.toLocaleString()} free-priced variants
-        {meta.generatedAt ? ` (as of ${meta.generatedAt.slice(0, 10)})` : ""}.
+        The catalog was last updated
+        {meta.generatedAt ? ` on ${meta.generatedAt.slice(0, 10)}` : ""}. It includes{" "}
+        {meta.totalCards.toLocaleString()} cards, and {meta.priced.toLocaleString()} of them have a price.
       </p>
       <h2>Credits</h2>
       <ul>
@@ -29,17 +29,16 @@ export default async function AboutPage() {
           </a>{" "}
           (CC BY 4.0)
         </li>
-        <li>Exchange rates: Frankfurter / European Central Bank</li>
+        <li>Currency rates: Frankfurter and the European Central Bank</li>
       </ul>
       <h2>Disclaimer</h2>
       <p>
-        Nothing on this site is financial, investment, or collecting advice. Markets move, free feeds can be incomplete,
-        and past snapshots do not guarantee future results.
+        Nothing on this site is financial, investment, or collecting advice. Prices move, some cards have no price, and
+        past numbers do not tell you what happens next.
       </p>
       <p>
-        Pokemon and Pokemon TCG characters, names, and related marks are trademarks of Nintendo / Creatures Inc. / GAME
-        FREAK inc. PokeYield is an unofficial fan project and is not affiliated with, endorsed, or sponsored by
-        Nintendo, The Pokemon Company, or any marketplace.
+        Pokemon and Pokemon TCG names and artwork belong to Nintendo, Creatures Inc., and GAME FREAK. PokeYield is a fan
+        project. It is not connected to Nintendo, The Pokemon Company, or any shop.
       </p>
     </article>
   );

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cardHref, formatMoney, formatPct, imageUrl, langBadge } from "@/lib/format";
+import { cardHref, formatMoney, formatPct, imageUrl, langBadge, plainRankNote } from "@/lib/format";
 import type { CurrencyCode, RankEntry, SlimCard } from "@/lib/types";
 import { PriceStatus } from "./PriceStatus";
 
@@ -35,14 +35,13 @@ export function PickCard({ card, rank, priceUsd, change30d, currency, displayPri
           {card.rarity ? ` · ${card.rarity}` : ""}
         </div>
         {rank ? (
-          <div className="mt-1 line-clamp-1 text-xs text-[var(--teal)]">{rank.rationale}</div>
+          <div className="mt-1 line-clamp-1 text-xs text-[var(--teal)]">{plainRankNote(rank, change30d)}</div>
         ) : null}
       </div>
       <div className="metrics shrink-0 text-right">
         <div className="price text-lg">
           {displayPrice != null ? formatMoney(displayPrice, currency) : "-"}
         </div>
-        {rank ? <div className="muted text-sm">score {rank.score.toFixed(2)}</div> : null}
         {change30d != null ? (
           <div
             className={`text-sm font-semibold ${

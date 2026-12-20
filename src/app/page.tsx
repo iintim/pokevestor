@@ -51,31 +51,31 @@ export default async function HomePage({
     place: number;
   }>;
 
-  const horizonLabel = horizon === "months" ? "90-day" : "1-year";
+  const timeLabel = horizon === "months" ? "recent" : "longer-term";
 
   return (
     <div>
       <section className="panel hero-panel anim-rise relative overflow-visible px-5 py-8 sm:px-8 sm:py-10">
         <div className="hero-glow pointer-events-none absolute inset-0 bg-[radial-gradient(600px_280px_at_75%_20%,rgba(45,212,191,0.18),transparent_65%)]" />
         <div className="relative max-w-2xl">
-          <p className="eyebrow">Market data · Signal lab</p>
+          <p className="eyebrow">Pokemon cards</p>
           <h1 className="mt-3">
             <BrandLogo size="lg" />
           </h1>
           <p className="mt-3 text-lg text-[var(--text-muted)]">
-            Find the best Pokemon cards to invest in - ranked by multi-horizon signals from TCGPlayer and Cardmarket
-            feeds across English, Japanese, and Chinese print lines.
+            Look up Pokemon card prices and see which cards have been moving lately. Search by name, or browse the daily
+            list.
           </p>
           <p className="mt-3 text-[var(--text-muted)]">
-            Use the filters below to compare Formula v1 / v2, months vs years outlooks, era, language, and budget caps.
-            Every pick is for research only.
+            You can filter by language, older or newer cards, and budget. Prices refresh about once a day. This is not
+            financial advice.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="#top-picks" className="btn btn-gold">
-              View top picks
+              View the list
             </a>
             <Link href="/search" className="btn btn-ghost">
-              Search catalog
+              Search cards
             </Link>
           </div>
           <div className="mt-6 max-w-xl">
@@ -91,12 +91,11 @@ export default async function HomePage({
       <section id="top-picks" className="mt-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-3xl font-bold">Top picks</h2>
+            <h2 className="text-3xl font-bold">Daily list</h2>
             <p className="muted mt-1">
-              Ranked on {horizonLabel} market trends · catalog {meta.totalCards.toLocaleString()} cards · priced{" "}
-              {meta.priced.toLocaleString()}
-              {meta.generatedAt ? ` · prices as of ${meta.generatedAt.slice(0, 10)}` : ""}
-              {ranks.generatedAt ? ` · ranks as of ${ranks.generatedAt.slice(0, 10)}` : ""}.
+              {timeLabel === "recent" ? "Recent price moves" : "Longer-term price moves"}
+              {meta.generatedAt ? ` as of ${meta.generatedAt.slice(0, 10)}.` : "."}{" "}
+              {meta.totalCards.toLocaleString()} cards, {meta.priced.toLocaleString()} with a price.
             </p>
           </div>
         </div>
@@ -117,10 +116,8 @@ export default async function HomePage({
           {picks.length === 0 ? (
             <div className="empty-state my-4 text-center">
               <p>
-                No picks for this filter set
-                {horizon === "years"
-                  ? " - years ranks need longer price history, which is still filling in."
-                  : "."}{" "}
+                No cards match these filters
+                {horizon === "years" ? ". The longer-term list needs more price history." : "."}{" "}
                 <Link href="/" className="text-[var(--teal)] underline">
                   Clear filters
                 </Link>{" "}

@@ -9,7 +9,7 @@ import { getMappedCard } from "@/lib/data/cards";
 import { fetchCardHistory } from "@/lib/data/history";
 import { getPrice, readRanks } from "@/lib/data/store";
 import { getActiveCurrency } from "@/lib/currency";
-import { formatMoney, formatPct, imageUrl, langBadge, shortDash } from "@/lib/format";
+import { formatMoney, formatPct, imageUrl, langBadge, plainRankNote, shortDash } from "@/lib/format";
 import { parseFormula } from "@/lib/filters";
 
 export default async function CardPage({
@@ -81,8 +81,7 @@ export default async function CardPage({
           {!price ? (
             <div className="empty-state">
               <p>
-                This card does not have a market snapshot yet, so it cannot appear in ranked picks until pricing covers
-                it.
+                This card does not have a price yet, so it is not on the daily list.
               </p>
               <p className="mt-2">
                 <Link href="/search" className="text-[var(--teal)] underline">
@@ -97,24 +96,23 @@ export default async function CardPage({
           ) : (
             <div className="empty-state">
               <p>
-                Outlook ({formula.toUpperCase()}):{" "}
                 {monthRank
-                  ? `Months rank score ${monthRank.score.toFixed(2)} - ${monthRank.rationale}`
-                  : "Not in current months top list."}
+                  ? `On the recent list. ${plainRankNote(monthRank, price?.change30d)}`
+                  : "Not on the current recent list."}
               </p>
               <p className="mt-2">
                 {yearRank
-                  ? `Years rank score ${yearRank.score.toFixed(2)} - ${yearRank.rationale}`
-                  : "Years outlook needs a longer price history for this card."}
+                  ? `On the longer-term list. ${plainRankNote(yearRank, price?.change30d)}`
+                  : "The longer-term list needs more price history for this card."}
               </p>
               <p className="mt-2">
-                Formula{" "}
+                Ranking{" "}
                 <Link href={`/cards/${encodeURIComponent(card.id)}?formula=v1`} className="text-[var(--teal)] underline">
-                  v1
+                  Simple
                 </Link>{" "}
                 ·{" "}
                 <Link href={`/cards/${encodeURIComponent(card.id)}?formula=v2`} className="text-[var(--teal)] underline">
-                  v2
+                  Extra
                 </Link>
               </p>
             </div>

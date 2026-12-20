@@ -33,10 +33,10 @@ export default async function SearchPage({
   return (
     <div>
       <section className="anim-rise">
-        <p className="eyebrow">Catalog search</p>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Search the free catalog</h1>
+        <p className="eyebrow">Search</p>
+        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Find a card</h1>
         <p className="muted mt-2 max-w-2xl text-lg">
-          English, Japanese, and Chinese cards. Printed names and English names both match.
+          Search English, Japanese, and Chinese cards by name, set, or number.
           {meta.generatedAt ? ` Prices as of ${meta.generatedAt.slice(0, 10)}.` : ""}
         </p>
         <div className="mt-5">
@@ -63,7 +63,7 @@ export default async function SearchPage({
       <div className="panel mt-6 px-4 sm:px-5">
         {cards.length === 0 ? (
           <div className="empty-state my-4 text-center">
-            <p>No cards matched these filters. Clear the query or widen language / era / budget.</p>
+            <p>No cards matched. Try a different name, or loosen the filters.</p>
           </div>
         ) : (
           cards.map((card) => {

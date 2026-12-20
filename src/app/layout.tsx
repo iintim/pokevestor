@@ -21,11 +21,10 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL("https://pokeyield.co.uk"),
   title: {
-    default: "PokeYield - Pokemon card investment picks",
+    default: "PokeYield - Pokemon card prices",
     template: "%s · PokeYield",
   },
-  description:
-    "Find the best Pokemon cards to invest in using EN, JP, and Chinese market data. Research only.",
+  description: "Look up Pokemon card prices and browse a daily list. Not financial advice.",
   applicationName: "PokeYield",
   icons: {
     // Cache-busted paths so Google/search engines pick up the PY favicon instead of an old Next.js default.
@@ -40,9 +39,8 @@ export const metadata: Metadata = {
     shortcut: [{ url: "/favicon.ico?v=py3" }],
   },
   openGraph: {
-    title: "PokeYield - Pokemon card investment picks",
-    description:
-      "Find the best Pokemon cards to invest in using EN, JP, and Chinese market data. Research only.",
+    title: "PokeYield - Pokemon card prices",
+    description: "Look up Pokemon card prices and browse a daily list. Not financial advice.",
     url: "https://pokeyield.co.uk",
     siteName: "PokeYield",
     type: "website",

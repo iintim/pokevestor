@@ -57,13 +57,13 @@ export function FilterBar({
     <div className="filter-row">
       {showFormula ? (
         <div className="filter-group">
-          <span className="filter-label">Formula</span>
+          <span className="filter-label">Ranking</span>
           <div className="seg">
             <SegLink href={`${basePath}${buildQuery({ ...common, formula: "v1" })}`} active={formula === "v1"}>
-              v1
+              Simple
             </SegLink>
             <SegLink href={`${basePath}${buildQuery({ ...common, formula: "v2" })}`} active={formula === "v2"}>
-              v2
+              Extra
             </SegLink>
           </div>
         </div>
@@ -71,13 +71,13 @@ export function FilterBar({
 
       {showFormula ? (
         <div className="filter-group">
-          <span className="filter-label">Horizon</span>
+          <span className="filter-label">Time</span>
           <div className="seg">
             <SegLink href={`${basePath}${buildQuery({ ...common, horizon: "months" })}`} active={horizon === "months"}>
-              Months
+              Recent
             </SegLink>
             <SegLink href={`${basePath}${buildQuery({ ...common, horizon: "years" })}`} active={horizon === "years"}>
-              Years
+              Longer
             </SegLink>
           </div>
         </div>
@@ -89,9 +89,9 @@ export function FilterBar({
           {(
             [
               ["all", "All"],
-              ["en", "EN"],
-              ["ja", "JP"],
-              ["zh", "CN"],
+              ["en", "English"],
+              ["ja", "Japanese"],
+              ["zh", "Chinese"],
             ] as const
           ).map(([value, label]) => (
             <SegLink
@@ -106,13 +106,13 @@ export function FilterBar({
       </div>
 
       <div className="filter-group">
-        <span className="filter-label">Era</span>
+        <span className="filter-label">Age</span>
         <div className="seg">
           {(
             [
               ["all", "All"],
-              ["vintage", "Vintage"],
-              ["modern", "Modern"],
+              ["vintage", "Older"],
+              ["modern", "Newer"],
             ] as const
           ).map(([value, label]) => (
             <SegLink

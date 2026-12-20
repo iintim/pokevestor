@@ -1,4 +1,4 @@
-import type { CurrencyCode } from "./types";
+import type { CurrencyCode, RankEntry } from "./types";
 
 /** Normalize em/en/minus dashes to ASCII hyphen. */
 export function shortDash(value: string | null | undefined): string {
@@ -62,6 +62,15 @@ export function cardHref(id: string): string {
 export function imageUrl(imageId: string | null | undefined, width: 240 | 480 | 960 = 240): string | null {
   if (!imageId) return null;
   return `https://img.cardcorpus.com/s1/${width}/${imageId}.avif`;
+}
+
+export function plainRankNote(rank: RankEntry, change30d?: number | null): string {
+  const raw = change30d ?? rank.trend;
+  const pct = Math.round(raw * 100);
+  const move =
+    pct > 0 ? `Up ${pct}% in the last month` : pct < 0 ? `Down ${Math.abs(pct)}% in the last month` : "Little change in the last month";
+  const jumpy = rank.volatility >= 1.2 ? "price has been jumpy" : "price has been fairly steady";
+  return `${move} · ${jumpy}`;
 }
 
 export const VINTAGE_CUTOFF = "2013-10-12";
