@@ -49,11 +49,11 @@ type StoreState = {
   dataGeneration: number;
 };
 
-const globalStore = globalThis as typeof globalThis & { __pokeyieldStore?: StoreState };
+const globalStore = globalThis as typeof globalThis & { __pokevestorStore?: StoreState };
 
 function store(): StoreState {
-  if (!globalStore.__pokeyieldStore) {
-    globalStore.__pokeyieldStore = {
+  if (!globalStore.__pokevestorStore) {
+    globalStore.__pokevestorStore = {
       live: null,
       cardsCache: null,
       cardsById: null,
@@ -65,7 +65,7 @@ function store(): StoreState {
       dataGeneration: 0,
     };
   }
-  return globalStore.__pokeyieldStore;
+  return globalStore.__pokevestorStore;
 }
 
 export function getDataGeneration(): number {

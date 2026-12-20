@@ -1,6 +1,6 @@
 const HEADERS = {
   Accept: "application/json",
-  "User-Agent": "PokeYield/1.0",
+  "User-Agent": "PokeVestor/1.0",
 };
 
 export async function fetchJson<T>(url: string, attempts = 4): Promise<T> {

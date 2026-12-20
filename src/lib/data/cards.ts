@@ -29,17 +29,17 @@ export function matchesEra(card: SlimCard, era: EraFilter): boolean {
 }
 
 const searchGlobal = globalThis as typeof globalThis & {
-  __pokeyieldSearchDocs?: SearchDoc[] | null;
-  __pokeyieldSearchGen?: number;
+  __pokevestorSearchDocs?: SearchDoc[] | null;
+  __pokevestorSearchGen?: number;
 };
 
 function getSearchDocs(): SearchDoc[] {
   const gen = getDataGeneration();
-  if (!searchGlobal.__pokeyieldSearchDocs || searchGlobal.__pokeyieldSearchGen !== gen) {
-    searchGlobal.__pokeyieldSearchDocs = readCards().map((raw) => toSearchDoc(mapCard(raw)));
-    searchGlobal.__pokeyieldSearchGen = gen;
+  if (!searchGlobal.__pokevestorSearchDocs || searchGlobal.__pokevestorSearchGen !== gen) {
+    searchGlobal.__pokevestorSearchDocs = readCards().map((raw) => toSearchDoc(mapCard(raw)));
+    searchGlobal.__pokevestorSearchGen = gen;
   }
-  return searchGlobal.__pokeyieldSearchDocs;
+  return searchGlobal.__pokevestorSearchDocs;
 }
 
 export function searchCards(opts: {

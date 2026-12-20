@@ -6,7 +6,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://pokeyield.co.uk/sitemap.xml",
-    host: "https://pokeyield.co.uk",
+    sitemap: "/sitemap.xml",
   };
 }

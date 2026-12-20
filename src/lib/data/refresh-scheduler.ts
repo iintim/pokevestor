@@ -11,18 +11,18 @@ type RefreshState = {
   timer: ReturnType<typeof setInterval> | null;
 };
 
-const globalState = globalThis as typeof globalThis & { __pokeyieldRefresh?: RefreshState };
+const globalState = globalThis as typeof globalThis & { __pokevestorRefresh?: RefreshState };
 
 function state(): RefreshState {
-  if (!globalState.__pokeyieldRefresh) {
-    globalState.__pokeyieldRefresh = {
+  if (!globalState.__pokevestorRefresh) {
+    globalState.__pokevestorRefresh = {
       running: null,
       lastAttemptAt: 0,
       lastError: null,
       timer: null,
     };
   }
-  return globalState.__pokeyieldRefresh;
+  return globalState.__pokevestorRefresh;
 }
 
 export function isDataStale(now = Date.now()): boolean {
@@ -50,11 +50,11 @@ async function runRefresh() {
   try {
     const meta = await refreshLiveData();
     console.log(
-      `[pokeyield] refreshed catalog/prices as of ${meta.generatedAt} (${meta.totalCards} cards, ${meta.priced} priced)`,
+      `[pokevestor] refreshed catalog/prices as of ${meta.generatedAt} (${meta.totalCards} cards, ${meta.priced} priced)`,
     );
   } catch (err) {
     s.lastError = err instanceof Error ? err.message : String(err);
-    console.error("[pokeyield] refresh failed", err);
+    console.error("[pokevestor] refresh failed", err);
   } finally {
     s.running = null;
   }

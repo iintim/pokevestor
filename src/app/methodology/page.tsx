@@ -7,7 +7,7 @@ export default function MethodologyPage() {
       <h1>Methodology</h1>
       <NfaBanner />
       <p>
-        PokeYield ranks Pokemon TCG cards using public catalog and market snapshots. It is a research aid — helpful for
+        PokeVestor ranks Pokemon TCG cards using public catalog and market snapshots. It is a research aid — helpful for
         exploring ideas, not a prediction engine or personal investment advice.
       </p>
 
