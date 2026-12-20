@@ -132,9 +132,16 @@ export default async function HomePage({
                 rank={rank}
                 place={place}
                 priceUsd={price?.usd ?? null}
-                change30d={price?.change30d ?? null}
+                change30d={
+                  horizon === "years"
+                    ? Math.abs(rank.trend) >= 2.5
+                      ? null
+                      : rank.trend
+                    : (price?.change30d ?? null)
+                }
                 currency={currency}
                 displayPrice={price ? usdToDisplay(price.usd, currency) : null}
+                period={horizon === "years" ? "year" : "month"}
               />
             ))
           )}

@@ -11,9 +11,10 @@ type Props = {
   currency: CurrencyCode;
   displayPrice: number | null;
   place?: number;
+  period?: "month" | "year";
 };
 
-export function PickCard({ card, rank, priceUsd, change30d, currency, displayPrice, place }: Props) {
+export function PickCard({ card, rank, priceUsd, change30d, currency, displayPrice, place, period = "month" }: Props) {
   const img = imageUrl(card.image, 240);
   return (
     <Link href={cardHref(card.id)} className="card-row">
@@ -35,7 +36,7 @@ export function PickCard({ card, rank, priceUsd, change30d, currency, displayPri
           {card.rarity ? ` · ${card.rarity}` : ""}
         </div>
         {rank ? (
-          <div className="mt-1 line-clamp-1 text-xs text-[var(--teal)]">{plainRankNote(rank, change30d)}</div>
+          <div className="mt-1 line-clamp-1 text-xs text-[var(--teal)]">{plainRankNote(rank, change30d, period)}</div>
         ) : null}
       </div>
       <div className="metrics shrink-0 text-right">

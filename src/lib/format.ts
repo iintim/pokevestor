@@ -64,11 +64,25 @@ export function imageUrl(imageId: string | null | undefined, width: 240 | 480 | 
   return `https://img.cardcorpus.com/s1/${width}/${imageId}.avif`;
 }
 
-export function plainRankNote(rank: RankEntry, change30d?: number | null): string {
-  const raw = change30d ?? rank.trend;
+export function plainRankNote(
+  rank: RankEntry,
+  change30d?: number | null,
+  period: "month" | "year" = "month",
+): string {
+  const raw = period === "year" ? rank.trend : (change30d ?? rank.trend);
+  const when = period === "year" ? "over the past year" : "in the last month";
+  // Yearly ranks store a capped move, so a top or bottom value is not an exact percent.
+  const capped = period === "year" && Math.abs(raw) >= 2.5;
   const pct = Math.round(raw * 100);
-  const move =
-    pct > 0 ? `Up ${pct}% in the last month` : pct < 0 ? `Down ${Math.abs(pct)}% in the last month` : "Little change in the last month";
+  const move = capped
+    ? raw > 0
+      ? `Up a lot ${when}`
+      : `Down a lot ${when}`
+    : pct > 0
+      ? `Up ${pct}% ${when}`
+      : pct < 0
+        ? `Down ${Math.abs(pct)}% ${when}`
+        : `Little change ${when}`;
   const jumpy = rank.volatility >= 1.2 ? "price has been jumpy" : "price has been fairly steady";
   return `${move} · ${jumpy}`;
 }

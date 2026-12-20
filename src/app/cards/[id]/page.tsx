@@ -102,7 +102,7 @@ export default async function CardPage({
               </p>
               <p className="mt-2">
                 {yearRank
-                  ? `On the longer-term list. ${plainRankNote(yearRank, price?.change30d)}`
+                  ? `On the longer-term list. ${plainRankNote(yearRank, null, "year")}`
                   : "The longer-term list needs more price history for this card."}
               </p>
               <p className="mt-2">
