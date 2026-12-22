@@ -9,7 +9,7 @@
       "sets": 451
     },
     "zh-hans": {
-      "cards": 13483,
+      "cards": 13485,
       "sets": 141
     },
     "zh-hant": {
@@ -17,13 +17,13 @@
       "sets": 137
     }
   },
-  "priced": 86315,
-  "totalCards": 109849,
-  "generatedAt": "2026-12-21T07:34:36.206Z",
+  "priced": 86316,
+  "totalCards": 109850,
+  "generatedAt": "2026-12-22T07:17:55.580Z",
   "sources": [
     "CardCorpus pokemon.cardcorpus.com (CC BY 4.0)",
     "CardCorpus prices.cardcorpus.com",
     "Frankfurter / ECB FX"
   ],
-  "fxDate": "2026-12-18"
+  "fxDate": "2026-12-21"
 }
