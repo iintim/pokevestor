@@ -9,6 +9,8 @@ export type SearchDoc = {
   usd: number | null;
   sources: number;
   change30d: number | null;
+  tcgUsd: number | null;
+  cmUsd: number | null;
 };
 
 const POPULAR = [
@@ -34,9 +36,12 @@ const POPULAR = [
 ];
 
 const YEAR_MS = 365.25 * 24 * 60 * 60 * 1000;
-// Recency has to be strong enough that a current chase printing can outrank a
-// much older card whose price is higher. Price-only ranking cannot do that.
+// Recency lets a current chase printing outrank a higher static price.
 const RECENCY_WEIGHT = 3.4;
+// Two markets that disagree by this much are treated as a thin quote.
+const SPREAD_LIMIT = 3;
+// A 50% monthly jump is treated as noise unless the quote is otherwise solid.
+const NOISY_MOVE = 0.5;
 
 function popularityBoost(doc: SearchDoc, query: string): number {
   const hay = `${doc.english} ${doc.name}`;
@@ -110,11 +115,43 @@ function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
 }
 
+function quoteSpread(doc: SearchDoc): number | null {
+  if (doc.tcgUsd == null || doc.cmUsd == null || doc.tcgUsd <= 0 || doc.cmUsd <= 0) return null;
+  return Math.max(doc.tcgUsd, doc.cmUsd) / Math.min(doc.tcgUsd, doc.cmUsd);
+}
+
+function isThinQuote(doc: SearchDoc): boolean {
+  if (doc.usd == null) return true;
+  if (doc.sources < 2) return true;
+  const spread = quoteSpread(doc);
+  return spread != null && spread >= SPREAD_LIMIT;
+}
+
+function rankingPrice(doc: SearchDoc): number {
+  if (doc.usd == null) return 0;
+  const spread = quoteSpread(doc);
+  if (doc.tcgUsd != null && doc.cmUsd != null && spread != null && spread >= SPREAD_LIMIT) {
+    return Math.min(doc.tcgUsd, doc.cmUsd);
+  }
+  return doc.usd;
+}
+
+function rankingChange(doc: SearchDoc): number {
+  if (doc.change30d == null || isThinQuote(doc) || Math.abs(doc.change30d) >= NOISY_MOVE) return 0;
+  return doc.change30d;
+}
+
 /** Market-heat proxy. Catalog/price data has no sales or search counts. */
 export function marketHeat(doc: SearchDoc, asOf: string): number {
   if (doc.usd == null) return -1;
-  const change = doc.change30d == null ? 0 : clamp(doc.change30d, -0.5, 0.5);
-  return Math.log1p(doc.usd) + RECENCY_WEIGHT * recency(doc.card.released, asOf) + 0.5 * change + 0.12 * doc.sources;
+  const thinPenalty = isThinQuote(doc) ? 0.8 : 0;
+  return (
+    Math.log1p(rankingPrice(doc)) +
+    RECENCY_WEIGHT * recency(doc.card.released, asOf) +
+    0.5 * rankingChange(doc) +
+    0.12 * (isThinQuote(doc) ? 0 : doc.sources) -
+    thinPenalty
+  );
 }
 
 function matchClass(score: number): number {
@@ -124,7 +161,11 @@ function matchClass(score: number): number {
   return 0;
 }
 
-export function toSearchDoc(card: SlimCard, price?: PriceRow | null): SearchDoc {
+export function toSearchDoc(
+  card: SlimCard,
+  price?: PriceRow | null,
+  usdPerEur = 1.08,
+): SearchDoc {
   const name = normalize(card.name);
   const english = normalize(card.englishName);
   const hay = normalize(
@@ -140,6 +181,8 @@ export function toSearchDoc(card: SlimCard, price?: PriceRow | null): SearchDoc 
     usd: price?.usd ?? null,
     sources: price?.sources ?? 0,
     change30d: price?.change30d ?? null,
+    tcgUsd: price?.tcgplayerUsd ?? null,
+    cmUsd: price?.cardmarketEur != null ? price.cardmarketEur * usdPerEur : null,
   };
 }
 
