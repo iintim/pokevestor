@@ -1,0 +1,79 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { CollectionSearch } from "@/components/CollectionSearch";
+import { NfaBanner } from "@/components/NfaBanner";
+import { PortfolioList, WishlistList } from "@/components/CollectionLists";
+import { listPortfolio, listWishlist, portfolioTotals } from "@/lib/accounts/collections";
+import { getCurrentUser } from "@/lib/accounts/session";
+import { usdToDisplay } from "@/lib/budget";
+import { getActiveCurrency } from "@/lib/currency";
+import { formatMoney } from "@/lib/format";
+
+export const metadata = { title: "Dashboard" };
+
+export default async function DashboardPage() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=/dashboard");
+  const currency = await getActiveCurrency();
+  const portfolio = await listPortfolio(user.id);
+  const wishlist = await listWishlist(user.id);
+  const totals = portfolioTotals(portfolio);
+  const current = usdToDisplay(totals.currentUsd, currency);
+  const paid = totals.paidUsd != null ? usdToDisplay(totals.paidUsd, currency) : null;
+
+  return (
+    <div>
+      <section className="anim-rise">
+        <p className="eyebrow">Account</p>
+        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Hello, {user.username}</h1>
+        <p className="muted mt-2 max-w-2xl text-lg">
+          Track cards you own and cards you want to watch. Values use the current prices on this site.
+        </p>
+        <div className="mt-5">
+          <NfaBanner />
+        </div>
+      </section>
+
+      <div className="stat-row mt-6">
+        <div className="stat-pill">
+          <strong className="price">{formatMoney(current, currency)}</strong>
+          <span className="muted text-sm">Portfolio value</span>
+        </div>
+        <div className="stat-pill">
+          <strong>{paid != null ? formatMoney(paid, currency) : "-"}</strong>
+          <span className="muted text-sm">Amount paid</span>
+        </div>
+        <div className="stat-pill">
+          <strong>{portfolio.length}</strong>
+          <span className="muted text-sm">Portfolio cards</span>
+        </div>
+        <div className="stat-pill">
+          <strong>{wishlist.length}</strong>
+          <span className="muted text-sm">Wishlist cards</span>
+        </div>
+      </div>
+
+      <section className="mt-8">
+        <div className="section-head">
+          <h2>Portfolio</h2>
+          <Link href="/portfolio">Open portfolio</Link>
+        </div>
+        <CollectionSearch currency={currency} mode="portfolio" />
+        <div className="mt-4">
+          <PortfolioList items={portfolio} currency={currency} />
+        </div>
+      </section>
+
+      <section className="mt-8">
+        <div className="section-head">
+          <h2>Wishlist</h2>
+          <Link href="/wishlist">Open wishlist</Link>
+        </div>
+        <CollectionSearch currency={currency} mode="wishlist" />
+        <div className="mt-4">
+          <WishlistList items={wishlist} currency={currency} />
+        </div>
+      </section>
+    </div>
+  );
+}

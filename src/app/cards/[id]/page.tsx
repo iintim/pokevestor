@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CardArt } from "@/components/CardArt";
+import { CardAccountActions } from "@/components/CardAccountActions";
 import { NfaBanner } from "@/components/NfaBanner";
 import { PriceChart } from "@/components/PriceChart";
 import { PriceStatus } from "@/components/PriceStatus";
+import { getCurrentUser } from "@/lib/accounts/session";
 import { usdToDisplay } from "@/lib/budget";
 import { getMappedCard } from "@/lib/data/cards";
 import { fetchCardHistory } from "@/lib/data/history";
@@ -27,6 +29,7 @@ export default async function CardPage({
   if (!card) notFound();
 
   const currency = await getActiveCurrency();
+  const user = await getCurrentUser();
   const price = getPrice(card.id);
   const ranks = readRanks();
   const monthRank = ranks.months[formula].find((r) => r.id === card.id);
@@ -62,6 +65,8 @@ export default async function CardPage({
             {card.englishName !== card.name ? `${card.englishName} · ` : ""}
             {card.setName} · {card.number} · {card.rarity || "Unknown rarity"}
           </p>
+
+          <CardAccountActions cardId={card.id} signedIn={Boolean(user)} currency={currency} />
 
           <div className="stat-row">
             <div className="stat-pill">

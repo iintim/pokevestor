@@ -12,7 +12,8 @@ export default async function AboutPage() {
       <NfaBanner />
       <p>
         PokeYield is a site for looking up Pokemon card prices and for seeing which cards it predicts are the best to
-        invest in. You can search the catalog and browse the daily investment picks.
+        invest in. You can search the catalog, browse the daily investment picks, and keep an account with a portfolio
+        and a wishlist.
       </p>
       <p>
         The catalog was last updated

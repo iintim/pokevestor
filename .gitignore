@@ -48,3 +48,6 @@ data/*.db-shm
 data/*.db-wal
 data/**/*.db-shm
 data/**/*.db-wal
+data/accounts.sqlite
+data/accounts.sqlite-*
+data/.auth-secret
