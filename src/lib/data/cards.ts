@@ -1,7 +1,7 @@
 import { shortDash, isVintage } from "../format";
 import { rankSearchHits, toSearchDoc, type SearchDoc } from "../search/match";
 import type { EraFilter, LangFilter, SlimCard } from "../types";
-import { getCard, getDataGeneration, getPrice, readCards } from "./store";
+import { getCard, getDataGeneration, getPrice, readCards, readFx, readMeta } from "./store";
 
 export function mapCard(card: SlimCard): SlimCard {
   return {
@@ -28,16 +28,29 @@ export function matchesEra(card: SlimCard, era: EraFilter): boolean {
   return era === "vintage" ? vintage : !vintage;
 }
 
+const SEARCH_DOC_VERSION = 3;
+
 const searchGlobal = globalThis as typeof globalThis & {
   __pokevestorSearchDocs?: SearchDoc[] | null;
   __pokevestorSearchGen?: number;
+  __pokevestorSearchVer?: number;
 };
 
 function getSearchDocs(): SearchDoc[] {
   const gen = getDataGeneration();
-  if (!searchGlobal.__pokevestorSearchDocs || searchGlobal.__pokevestorSearchGen !== gen) {
-    searchGlobal.__pokevestorSearchDocs = readCards().map((raw) => toSearchDoc(mapCard(raw)));
+  if (
+    !searchGlobal.__pokevestorSearchDocs ||
+    searchGlobal.__pokevestorSearchGen !== gen ||
+    searchGlobal.__pokevestorSearchVer !== SEARCH_DOC_VERSION
+  ) {
+    const eurRate = readFx().rates.EUR;
+    const usdPerEur = eurRate ? 1 / eurRate : 1.08;
+    searchGlobal.__pokevestorSearchDocs = readCards().map((raw) => {
+      const card = mapCard(raw);
+      return toSearchDoc(card, getPrice(card.id), usdPerEur);
+    });
     searchGlobal.__pokevestorSearchGen = gen;
+    searchGlobal.__pokevestorSearchVer = SEARCH_DOC_VERSION;
   }
   return searchGlobal.__pokevestorSearchDocs;
 }
@@ -70,7 +83,7 @@ export function searchCards(opts: {
   }
 
   if (!q) return filtered.slice(0, limit).map((d) => d.card);
-  return rankSearchHits(q, filtered, limit);
+  return rankSearchHits(q, filtered, limit, readMeta().generatedAt);
 }
 
 export function getMappedCard(id: string): SlimCard | undefined {

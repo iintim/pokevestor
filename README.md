@@ -26,7 +26,7 @@ npm run start
 - Budget filter: Under $X in the selected currency
 - Currency switcher: USD, GBP, EUR, CAD, AUD, JPY
 - Formula tabs: v1 (`trend - volatility + liquidity`) and v2 (+ popularity / type / set / pattern)
-- Typeahead search with prefix and fuzzy matching
+- Typeahead search with prefix and fuzzy matching; same-name hits put English first, then a market-heat proxy from reliable quotes, release recency, and 30-day movement
 - Daily refresh of the free CardCorpus catalog and prices
 
 The live site is https://pokeyield.co.uk and deploys from `main` on Vercel. Vercel functions cannot keep a refreshed catalog in memory or on disk after a request ends, and the snapshot is too large for the 2 MB shared cache. The daily GitHub Action re-ingests the free feeds, commits the snapshot to `main`, and Vercel redeploys so the live as-of date moves. A long-lived `next start` process can still refresh in memory between deploys.
