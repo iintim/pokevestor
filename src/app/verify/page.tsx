@@ -32,7 +32,7 @@ export default async function VerifyPage({
           ? `The verification email to ${user.email} could not be sent.`
           : `Check ${user.email} for a 6-digit PokeYield code.`}{" "}
         {accountIsUsable(user)
-          ? "Price alerts stay off until this email is verified."
+          ? "Member email alerts stay off until this email is verified."
           : "The account cannot be used until the code is entered."}
       </p>
       {mailFailed ? (

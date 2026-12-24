@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { FilterBar } from "@/components/FilterBar";
+import { MembershipBenefits } from "@/components/MembershipBenefits";
 import { NfaBanner } from "@/components/NfaBanner";
 import { PickCard } from "@/components/PickCard";
 import { SearchForm } from "@/components/SearchForm";
@@ -100,6 +101,10 @@ export default async function HomePage({
         <NfaBanner />
       </div>
 
+      <div className="anim-rise-delay">
+        <MembershipBenefits signedIn={Boolean(user && accountIsUsable(user))} isMember={ranking.isMember} />
+      </div>
+
       <section id="top-picks" className="mt-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -126,14 +131,14 @@ export default async function HomePage({
         </div>
         {ranking.v2Blocked ? (
           <p className="muted mt-3">
-            V2 ranking is for active members. This list is using V1.{" "}
+            V2 ranking is for members. This list is using V1.{" "}
             <Link href={user ? "/dashboard" : "/login?next=/dashboard"} className="text-[var(--teal)] underline">
               {user ? "Subscribe from the dashboard" : "Log in to subscribe"}
             </Link>
             .
           </p>
         ) : ranking.isMember ? (
-          <p className="muted mt-3">Active membership unlocks the V2 ranking. V1 stays available.</p>
+          <p className="muted mt-3">Membership unlocks the V2 ranking. V1 stays available.</p>
         ) : (
           <p className="muted mt-3">Free accounts and logged-out visitors use the V1 ranking. Members get V2.</p>
         )}

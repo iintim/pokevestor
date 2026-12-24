@@ -13,6 +13,8 @@ import {
 } from "@/lib/accounts/collections";
 import { getCurrentUser } from "@/lib/accounts/session";
 import { accountIsUsable } from "@/lib/accounts/users";
+import { getMembershipForUser } from "@/lib/billing/membership";
+import { membershipUnlocksAlerts } from "@/lib/billing/status";
 
 export type CollectionFormState = { error?: string; message?: string } | undefined;
 
@@ -96,31 +98,52 @@ export async function savePriceAlertAction(
   formData: FormData,
 ): Promise<CollectionFormState> {
   const user = await requireSignedIn();
+  const membership = await getMembershipForUser(user.id);
+  if (!membershipUnlocksAlerts(membership?.status, membership?.complimentary)) {
+    return { error: "Price alerts are for members. Free accounts can keep a wishlist and portfolio." };
+  }
   if (!user.emailVerified || !user.email) {
     return { error: "Add and verify an email before setting a price alert." };
   }
   const cardId = String(formData.get("cardId") ?? "");
-  const targetRaw = String(formData.get("target") ?? "").trim();
-  const targetDisplay = Number(targetRaw);
-  if (!Number.isFinite(targetDisplay) || targetDisplay <= 0) {
-    return { error: "Enter a target price greater than zero." };
+  const alertTarget = formData.get("alertTarget") === "on";
+  const alertDrop = formData.get("alertDrop") === "on";
+  const alertSiteLow = formData.get("alertSiteLow") === "on";
+  if (!alertTarget && !alertDrop && !alertSiteLow) {
+    return { error: "Choose at least one alert type." };
   }
-  const currency = await getActiveCurrency();
-  const targetUsd = maxPriceToUsd(targetDisplay, currency);
-  if (targetUsd == null) return { error: "Enter a target price greater than zero." };
+
+  let targetUsd: number | null = null;
+  if (alertTarget) {
+    const targetRaw = String(formData.get("target") ?? "").trim();
+    const targetDisplay = Number(targetRaw);
+    if (!Number.isFinite(targetDisplay) || targetDisplay <= 0) {
+      return { error: "Enter a target price greater than zero." };
+    }
+    const currency = await getActiveCurrency();
+    targetUsd = maxPriceToUsd(targetDisplay, currency);
+    if (targetUsd == null) return { error: "Enter a target price greater than zero." };
+  }
 
   const result = await upsertPriceAlert({
     userId: user.id,
     cardId,
     targetUsd,
+    alertTarget,
+    alertDrop,
+    alertSiteLow,
   });
   if (result.error) return { error: result.error };
   refreshAccountPages();
-  return { message: "Price alert saved. We will email you when the site price crosses that target." };
+  return { message: "Price alert saved. Members get an email when a chosen alert fires." };
 }
 
 export async function clearPriceAlertAction(formData: FormData): Promise<void> {
   const user = await requireSignedIn();
+  const membership = await getMembershipForUser(user.id);
+  if (!membershipUnlocksAlerts(membership?.status, membership?.complimentary)) {
+    return;
+  }
   await removePriceAlert(user.id, String(formData.get("cardId") ?? ""));
   refreshAccountPages();
 }

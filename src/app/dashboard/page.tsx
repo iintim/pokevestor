@@ -13,6 +13,7 @@ import { getActiveCurrency } from "@/lib/currency";
 import { formatMoney } from "@/lib/format";
 import { stripeCheckoutBlockedReason } from "@/lib/billing/config";
 import { getMembershipForUser } from "@/lib/billing/membership";
+import { membershipUnlocksAlerts } from "@/lib/billing/status";
 
 export const metadata = { title: "Dashboard" };
 
@@ -26,6 +27,7 @@ export default async function DashboardPage() {
   const current = usdToDisplay(totals.currentUsd, currency);
   const paid = totals.paidUsd != null ? usdToDisplay(totals.paidUsd, currency) : null;
   const membership = await getMembershipForUser(user.id);
+  const isMember = membershipUnlocksAlerts(membership?.status, membership?.complimentary);
 
   return (
     <div>
@@ -100,7 +102,13 @@ export default async function DashboardPage() {
         </div>
         <CollectionSearch currency={currency} mode="wishlist" />
         <div className="mt-4">
-          <WishlistList items={wishlist} currency={currency} canSetAlerts={user.emailVerified} />
+          <WishlistList
+            items={wishlist}
+            currency={currency}
+            canSetAlerts={isMember && user.emailVerified}
+            alertsNeedMembership={!isMember}
+            emailVerified={user.emailVerified}
+          />
         </div>
       </section>
     </div>

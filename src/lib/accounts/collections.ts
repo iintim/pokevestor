@@ -16,6 +16,9 @@ export type WishlistItem = {
   card: SlimCard;
   priceUsd: number | null;
   alertTargetUsd: number | null;
+  alertDrop: boolean;
+  alertSiteLow: boolean;
+  hasAlert: boolean;
 };
 
 function langOrder(language: string): number {
@@ -61,16 +64,20 @@ export async function listWishlist(userId: string): Promise<WishlistItem[]> {
     sql: "SELECT card_id FROM wishlist_items WHERE user_id = ?",
     args: [userId],
   });
-  const alerts = new Map((await listPriceAlerts(userId)).map((alert) => [alert.cardId, alert.targetUsd]));
+  const alerts = new Map((await listPriceAlerts(userId)).map((alert) => [alert.cardId, alert]));
   const items: WishlistItem[] = [];
   for (const raw of result.rows) {
     const row = raw as unknown as { card_id: string };
     const card = getMappedCard(row.card_id);
     if (!card) continue;
+    const alert = alerts.get(card.id);
     items.push({
       card,
       priceUsd: getPrice(card.id)?.usd ?? null,
-      alertTargetUsd: alerts.get(card.id) ?? null,
+      alertTargetUsd: alert?.targetUsd ?? null,
+      alertDrop: Boolean(alert?.alertDrop),
+      alertSiteLow: Boolean(alert?.alertSiteLow),
+      hasAlert: Boolean(alert),
     });
   }
   return sortCards(items);

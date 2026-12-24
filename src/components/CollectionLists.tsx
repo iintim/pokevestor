@@ -65,10 +65,14 @@ export function WishlistList({
   items,
   currency,
   canSetAlerts,
+  alertsNeedMembership = false,
+  emailVerified = true,
 }: {
   items: WishlistItem[];
   currency: CurrencyCode;
   canSetAlerts: boolean;
+  alertsNeedMembership?: boolean;
+  emailVerified?: boolean;
 }) {
   if (items.length === 0) {
     return (
@@ -106,9 +110,26 @@ export function WishlistList({
             </div>
             <div className="collection-row__alert">
               {canSetAlerts ? (
-                <PriceAlertForm cardId={item.card.id} currency={currency} currentTarget={target} />
-              ) : (
+                <PriceAlertForm
+                  cardId={item.card.id}
+                  currency={currency}
+                  currentTarget={target}
+                  alertDrop={item.alertDrop}
+                  alertSiteLow={item.alertSiteLow}
+                  hasAlert={item.hasAlert}
+                />
+              ) : alertsNeedMembership ? (
+                <span className="muted">
+                  Price alerts are for members.{" "}
+                  <Link href="/dashboard" className="text-[var(--teal)] underline">
+                    Subscribe from the dashboard
+                  </Link>
+                  . Free accounts can keep this wishlist.
+                </span>
+              ) : !emailVerified ? (
                 <span className="muted">Verify an email to set a price alert.</span>
+              ) : (
+                <span className="muted">Price alerts are not available on this account.</span>
               )}
             </div>
           </div>

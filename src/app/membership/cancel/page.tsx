@@ -15,7 +15,8 @@ export default async function MembershipCancelPage() {
         <NfaBanner />
       </div>
       <p className="muted mt-4">
-        No membership payment was taken. Free accounts keep the V1 ranking, and price alerts stay available.
+        No membership payment was taken. Free accounts keep the V1 ranking, a wishlist, and a portfolio. Email alerts stay
+        with membership.
       </p>
       <div className="account-actions__row mt-5">
         <Link href="/dashboard" className="btn btn-gold">

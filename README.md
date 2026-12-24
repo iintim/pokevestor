@@ -25,7 +25,7 @@ npm run start
 - Era filter: Vintage (pre-XY, before 2013-10-12) / Modern
 - Budget filter: Under $X in the selected currency
 - Currency switcher: USD, GBP, EUR, CAD, AUD, JPY
-- Formula tabs: v1 (`trend - volatility + liquidity`) for free and logged-out visitors, and v2 (+ popularity / type / set / pattern) for active members
+- Formula tabs: v1 (`trend - volatility + liquidity`) for free and logged-out visitors, and v2 (+ popularity / type / set / pattern) for members, including complimentary members
 - Typeahead search with prefix and fuzzy matching; same-name hits put English first, then a market-heat proxy from reliable quotes, release recency, and 30-day movement
 - Daily refresh of the free CardCorpus catalog and prices
 
@@ -37,9 +37,9 @@ People can create an account with a username, email, and password, then keep a p
 
 A verified account can reset a forgotten password from the login page. PokeYield emails a reset code to the verified address. The request does not say whether an unknown email exists. Accounts with no verified email cannot reset by email until they add and verify one.
 
-Accounts created before email signup can still log in. They are asked to add and verify an email. A verified email is required before a wishlist card can have a price alert. When the site price later crosses that target, PokeYield emails the account.
+Accounts created before email signup can still log in. They are asked to add and verify an email. Free logged-in accounts can use a wishlist and a portfolio. Members, including complimentary members, can set email alerts on wishlist cards and choose the alert types: a target price, a price drop, or a new site low since the alert was set. A true all-time low is not offered, because PokeYield stores the current daily snapshot rather than a complete all-time series. A verified email is required before a member receives those alerts.
 
-Logged-in users can start a £2 a month Stripe membership. Active members get the existing V2 ranking. Free and logged-out visitors keep V1. Price alerts stay available to every logged-in user. Checkout uses Stripe-hosted Checkout in subscription mode. Members manage or cancel from the Stripe customer portal.
+Logged-in users can start a £2 a month Stripe membership. Members get the existing V2 ranking and email alerts. Free and logged-out visitors keep V1. Free accounts do not receive price-alert emails. Existing alert settings stay stored if an account later leaves membership, but sending and the alert controls stay members-only. Checkout uses Stripe-hosted Checkout in subscription mode. Members manage or cancel from the Stripe customer portal.
 
 A complimentary membership is stored on the account separately from Stripe. It has no payment and no end date. Stripe webhooks can still record a canceled subscription, and V2 stays unlocked while the complimentary flag is set.
 
