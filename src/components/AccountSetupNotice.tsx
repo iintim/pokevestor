@@ -5,9 +5,7 @@ export function AccountSetupNotice() {
   if (gaps.length === 0) return null;
   return (
     <div className="empty-state" role="status">
-      <p>
-        Accounts need a mail provider for the verification code and, on the live host, persistent storage. These values are not set yet:
-      </p>
+      <p>Accounts need persistent storage on the live host. These values are not set yet:</p>
       <ul className="setup-gap-list">
         {gaps.map((gap) => (
           <li key={gap.name}>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountSetupNotice } from "@/components/AccountSetupNotice";
 import { LoginForm } from "@/components/AuthForms";
-import { accountsStorageReady } from "@/lib/accounts/db";
+import { accountsReady } from "@/lib/accounts/config";
 import { getCurrentUser } from "@/lib/accounts/session";
 
 export const metadata = { title: "Log in" };
@@ -16,7 +16,7 @@ export default async function LoginPage({
   if (user) redirect("/dashboard");
   const sp = await searchParams;
   const nextPath = typeof sp.next === "string" ? sp.next : undefined;
-  const ready = accountsStorageReady();
+  const ready = accountsReady();
 
   return (
     <section className="account-page">

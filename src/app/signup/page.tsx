@@ -16,9 +16,7 @@ export default async function SignupPage() {
     <section className="account-page">
       <p className="eyebrow">Account</p>
       <h1 className="mt-2 text-3xl font-bold">Create a PokeYield account</h1>
-      <p className="muted mt-2">
-        Pick a username and password. We email a verification code before the account can be used.
-      </p>
+      <p className="muted mt-2">Pick a username and password to create your account.</p>
       <div className="mt-5">
         <AccountSetupNotice />
       </div>

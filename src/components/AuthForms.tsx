@@ -1,13 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import {
-  loginAction,
-  resendCodeAction,
-  signupAction,
-  verifyAction,
-  type AuthFormState,
-} from "@/app/actions/auth";
+import { loginAction, signupAction, type AuthFormState } from "@/app/actions/auth";
 
 function FormError({ state }: { state: AuthFormState }) {
   if (state?.error) return <p className="form-error">{state.error}</p>;
@@ -22,10 +16,6 @@ export function SignupForm({ disabled }: { disabled?: boolean }) {
       <label>
         Username
         <input name="username" autoComplete="username" required minLength={3} maxLength={32} disabled={disabled} />
-      </label>
-      <label>
-        Email
-        <input name="email" type="email" autoComplete="email" required disabled={disabled} />
       </label>
       <label>
         Password
@@ -46,7 +36,7 @@ export function LoginForm({ nextPath, disabled }: { nextPath?: string; disabled?
       {nextPath ? <input type="hidden" name="next" value={nextPath} /> : null}
       <label>
         Username
-        <input name="login" autoComplete="username" required disabled={disabled} />
+        <input name="username" autoComplete="username" required disabled={disabled} />
       </label>
       <label>
         Password
@@ -57,46 +47,5 @@ export function LoginForm({ nextPath, disabled }: { nextPath?: string; disabled?
         {pending ? "Logging in..." : "Log in"}
       </button>
     </form>
-  );
-}
-
-export function VerifyForm({ defaultLogin, disabled }: { defaultLogin?: string; disabled?: boolean }) {
-  const [verifyState, verify, verifyPending] = useActionState(verifyAction, undefined);
-  const [resendState, resend, resendPending] = useActionState(resendCodeAction, undefined);
-  return (
-    <div className="account-form-stack">
-      <form action={verify} className="account-form">
-        <label>
-          Username or email
-          <input name="login" defaultValue={defaultLogin} autoComplete="username" required disabled={disabled} />
-        </label>
-        <label>
-          Verification code
-          <input
-            name="code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="\d{6}"
-            maxLength={6}
-            required
-            disabled={disabled}
-          />
-        </label>
-        <FormError state={verifyState} />
-        <button className="btn btn-gold" type="submit" disabled={disabled || verifyPending}>
-          {verifyPending ? "Checking..." : "Confirm code"}
-        </button>
-      </form>
-      <form action={resend} className="account-form">
-        <label>
-          Username or email for a new code
-          <input name="login" defaultValue={defaultLogin} autoComplete="username" required disabled={disabled} />
-        </label>
-        <FormError state={resendState} />
-        <button className="btn btn-ghost" type="submit" disabled={disabled || resendPending}>
-          {resendPending ? "Sending..." : "Send a new code"}
-        </button>
-      </form>
-    </div>
   );
 }

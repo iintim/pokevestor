@@ -41,11 +41,11 @@ export function SiteHeader({
               </Link>
             );
           })}
-        </nav>
-        <div className="site-header__currency">
           <Suspense fallback={null}>
             <AccountHeaderLinks />
           </Suspense>
+        </nav>
+        <div className="site-header__currency">
           <CurrencySwitcher currency={currency} />
         </div>
       </div>

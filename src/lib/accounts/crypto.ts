@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, randomInt, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import fs from "node:fs";
 import path from "node:path";
@@ -37,10 +37,6 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return timingSafeEqual(derived, expected);
 }
 
-export function hashSecretValue(value: string): string {
-  return createHmac("sha256", getAuthSecret()).update(value).digest("hex");
-}
-
 export function signCookieValue(value: string): string {
   const sig = createHmac("sha256", getAuthSecret()).update(value).digest("hex");
   return `${value}.${sig}`;
@@ -61,15 +57,4 @@ export function readSignedCookieValue(raw: string | undefined): string | null {
 
 export function newId(): string {
   return randomBytes(16).toString("hex");
-}
-
-export function newVerificationCode(): string {
-  return String(randomInt(0, 1_000_000)).padStart(6, "0");
-}
-
-export function safeEqualHex(a: string, b: string): boolean {
-  const left = Buffer.from(a, "hex");
-  const right = Buffer.from(b, "hex");
-  if (left.length !== right.length) return false;
-  return timingSafeEqual(left, right);
 }

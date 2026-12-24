@@ -7,19 +7,8 @@ const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   username TEXT NOT NULL UNIQUE COLLATE NOCASE,
-  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
   password_hash TEXT NOT NULL,
-  email_verified INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS email_codes (
-  user_id TEXT PRIMARY KEY,
-  code_hash TEXT NOT NULL,
-  expires_at TEXT NOT NULL,
-  attempts INTEGER NOT NULL DEFAULT 0,
-  sent_at TEXT NOT NULL,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -63,6 +52,11 @@ function state(): DbState {
 }
 
 function localDbUrl(): string {
+  const override = process.env.ACCOUNTS_SQLITE_PATH?.trim();
+  if (override) {
+    fs.mkdirSync(path.dirname(override), { recursive: true });
+    return `file:${override}`;
+  }
   const dir = path.join(process.cwd(), "data");
   fs.mkdirSync(dir, { recursive: true });
   return `file:${path.join(dir, "accounts.sqlite")}`;
@@ -80,8 +74,21 @@ function openClient(): Client {
   return createClient({ url: localDbUrl() });
 }
 
+async function tableColumns(client: Client, table: string): Promise<string[]> {
+  const result = await client.execute(`PRAGMA table_info(${table})`);
+  return result.rows.map((row) => String((row as unknown as { name: string }).name));
+}
+
 async function migrate(client: Client) {
   await client.execute("PRAGMA foreign_keys = ON");
+  const userColumns = await tableColumns(client, "users");
+  if (userColumns.includes("email") || userColumns.includes("email_verified")) {
+    await client.execute("DROP TABLE IF EXISTS email_codes");
+    await client.execute("DROP TABLE IF EXISTS sessions");
+    await client.execute("DROP TABLE IF EXISTS portfolio_items");
+    await client.execute("DROP TABLE IF EXISTS wishlist_items");
+    await client.execute("DROP TABLE IF EXISTS users");
+  }
   for (const statement of SCHEMA.split(";").map((part) => part.trim()).filter(Boolean)) {
     await client.execute(statement);
   }

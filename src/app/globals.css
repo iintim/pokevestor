@@ -261,6 +261,7 @@ a:hover .brand-logo__yield {
 .site-header__nav {
   grid-area: nav;
   display: flex;
+  flex-wrap: wrap;
   gap: 0.35rem;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;

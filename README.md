@@ -33,14 +33,11 @@ The live site is https://pokeyield.co.uk and deploys from `main` on Vercel. Verc
 
 ## Accounts
 
-People can create an account, confirm an emailed 6-digit code, then keep a portfolio and a wishlist.
+People can create an account with a username and password, then keep a portfolio and a wishlist. Signup does not use email.
 
 Local `next dev` stores accounts in `data/accounts.sqlite`. On Vercel that file would disappear, so production needs a free [Turso](https://turso.tech/) database.
 
 Set these on Vercel before accounts can work:
 
 - `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` for persistent account storage
-- `AUTH_SECRET` for signing sessions and verification codes
-- `RESEND_API_KEY` and `EMAIL_FROM` so signup can send the verification code through [Resend](https://resend.com/)
-
-Signup does not skip email verification when those mail settings are missing.
+- `AUTH_SECRET` for signing sessions

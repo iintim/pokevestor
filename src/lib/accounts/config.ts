@@ -1,8 +1,5 @@
 export const SESSION_COOKIE = "py_session";
-export const PENDING_VERIFY_COOKIE = "py_pending_verify";
 export const SESSION_DAYS = 30;
-export const VERIFY_CODE_MINUTES = 15;
-export const VERIFY_MAX_ATTEMPTS = 8;
 
 export type AccountSetupGap = {
   name: string;
@@ -11,10 +8,6 @@ export type AccountSetupGap = {
 
 export function isHostedRuntime(): boolean {
   return Boolean(process.env.VERCEL);
-}
-
-export function mailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.EMAIL_FROM?.trim());
 }
 
 export function hostedDatabaseConfigured(): boolean {
@@ -36,13 +29,7 @@ export function accountSetupGaps(): AccountSetupGap[] {
   if (isHostedRuntime() && !authSecretConfigured()) {
     gaps.push({
       name: "AUTH_SECRET",
-      why: "Sessions and verification codes are signed with this secret.",
-    });
-  }
-  if (!mailConfigured()) {
-    gaps.push({
-      name: "RESEND_API_KEY and EMAIL_FROM",
-      why: "Signup emails a verification code. The account stays unused until that code is confirmed.",
+      why: "Sessions are signed with this secret.",
     });
   }
   return gaps;
@@ -52,5 +39,5 @@ export function accountsReady(): boolean {
   if (isHostedRuntime() && (!hostedDatabaseConfigured() || !authSecretConfigured())) {
     return false;
   }
-  return mailConfigured();
+  return true;
 }

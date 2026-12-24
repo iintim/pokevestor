@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { getAccountsDb } from "./db";
 import { newId, readSignedCookieValue, signCookieValue } from "./crypto";
-import { PENDING_VERIFY_COOKIE, SESSION_COOKIE, SESSION_DAYS } from "./config";
+import { SESSION_COOKIE, SESSION_DAYS } from "./config";
 import { findUserById, type AccountUser } from "./users";
 import { accountsStorageReady } from "./db";
 import { authSecretConfigured, isHostedRuntime } from "./config";
@@ -44,28 +44,6 @@ export async function clearSession(): Promise<void> {
   jar.delete(SESSION_COOKIE);
 }
 
-export async function setPendingVerify(username: string): Promise<void> {
-  const jar = await cookies();
-  jar.set(PENDING_VERIFY_COOKIE, signCookieValue(username), {
-    ...cookieBase(),
-    maxAge: 60 * 60,
-  });
-}
-
-export async function clearPendingVerify(): Promise<void> {
-  const jar = await cookies();
-  jar.delete(PENDING_VERIFY_COOKIE);
-}
-
-export async function getPendingVerify(): Promise<string | null> {
-  try {
-    const jar = await cookies();
-    return readSignedCookieValue(jar.get(PENDING_VERIFY_COOKIE)?.value);
-  } catch {
-    return null;
-  }
-}
-
 export async function getCurrentUser(): Promise<AccountUser | null> {
   if (!accountsStorageReady()) return null;
   if (isHostedRuntime() && !authSecretConfigured()) return null;
@@ -84,18 +62,8 @@ export async function getCurrentUser(): Promise<AccountUser | null> {
       await db.execute({ sql: "DELETE FROM sessions WHERE id = ?", args: [sessionId] });
       return null;
     }
-    const user = await findUserById(row.user_id);
-    if (!user?.emailVerified) return null;
-    return user;
+    return findUserById(row.user_id);
   } catch {
     return null;
   }
-}
-
-export async function requireUser(): Promise<AccountUser> {
-  const user = await getCurrentUser();
-  if (!user) {
-    throw new Error("UNAUTHENTICATED");
-  }
-  return user;
 }
