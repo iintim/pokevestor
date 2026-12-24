@@ -52,4 +52,24 @@ describe("stripe webhook parsing", () => {
     assert.equal(bad.ok, false);
     if (!bad.ok) assert.equal(bad.status, 400);
   });
+
+  it("verifies a signed payload when a live secret key is present", () => {
+    process.env.STRIPE_WEBHOOK_SECRET = "whsec_live_membership";
+    process.env.STRIPE_SECRET_KEY = "sk_live_membership";
+    const payload = JSON.stringify({
+      id: "evt_live",
+      object: "event",
+      type: "customer.subscription.updated",
+      data: { object: { id: "sub_live", object: "subscription", status: "active" } },
+    });
+    const stripe = new Stripe("sk_live_membership");
+    const signature = stripe.webhooks.generateTestHeaderString({
+      payload,
+      secret: "whsec_live_membership",
+    });
+
+    const ok = parseStripeWebhook(payload, signature);
+    assert.equal(ok.ok, true);
+    if (ok.ok) assert.equal(ok.event.type, "customer.subscription.updated");
+  });
 });

@@ -35,18 +35,18 @@ export function stripeKeyMode(key: string | null | undefined): "test" | "live" |
   return "unknown";
 }
 
-/** This membership flow stays in Stripe sandbox until live payments are approved. */
+/** Checkout follows the Stripe secret in the environment: sandbox or live. */
 export function stripeCheckoutReady(): boolean {
   const secret = stripeSecretKey();
   if (!secret) return false;
-  return stripeKeyMode(secret) === "test";
+  const mode = stripeKeyMode(secret);
+  return mode === "test" || mode === "live";
 }
 
 export function stripeCheckoutBlockedReason(): string | null {
   const secret = stripeSecretKey();
   if (!secret) return "Stripe checkout is not configured on this host yet.";
   const mode = stripeKeyMode(secret);
-  if (mode === "live") return "Live Stripe payments are not enabled yet. Use the sandbox keys.";
-  if (mode !== "test") return "Stripe checkout needs a sandbox secret key.";
-  return null;
+  if (mode === "test" || mode === "live") return null;
+  return "Stripe checkout needs a Stripe secret key.";
 }

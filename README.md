@@ -39,13 +39,17 @@ A verified account can reset a forgotten password from the login page. PokeYield
 
 Accounts created before email signup can still log in. They are asked to add and verify an email. A verified email is required before a wishlist card can have a price alert. When the site price later crosses that target, PokeYield emails the account.
 
-Logged-in users can start a £2 a month Stripe membership in sandbox mode. Active members get the existing V2 ranking. Free and logged-out visitors keep V1. Price alerts stay available to every logged-in user. Checkout uses Stripe-hosted Checkout in subscription mode. Members manage or cancel from the Stripe customer portal.
+Logged-in users can start a £2 a month Stripe membership. Active members get the existing V2 ranking. Free and logged-out visitors keep V1. Price alerts stay available to every logged-in user. Checkout uses Stripe-hosted Checkout in subscription mode. Members manage or cancel from the Stripe customer portal.
 
-Set these for sandbox membership:
+Stripe mode is chosen only by the environment variables. Sandbox keys and live keys both work. Do not hardcode keys or price IDs in the app.
 
-- `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` (sandbox keys)
-- `STRIPE_PRICE_ID` (falls back to the sandbox membership price if unset)
+Set these for membership:
+
+- `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` (sandbox or live keys from the same Stripe mode)
+- `STRIPE_PRICE_ID` (the membership price for that same Stripe mode). If unset, checkout falls back to the sandbox membership price so current production sandbox checkout keeps working.
 - `STRIPE_WEBHOOK_SECRET` after the webhook endpoint is added. If this secret is missing, the rest of the app still builds, and membership can still be marked active from the Checkout success page.
+
+When switching production to live Stripe, replace all four values together. The live membership price id is `price_1UqJ7RP2PsIIrNXrTYaVkEX6`. Put that value in `STRIPE_PRICE_ID`. The app still reads the price from `STRIPE_PRICE_ID` and does not hardcode the live price.
 
 Webhook URL after this change is deployed: `https://pokeyield.co.uk/api/stripe/webhook`
 
@@ -58,7 +62,7 @@ Events to subscribe:
 - `invoice.paid`
 - `invoice.payment_failed`
 
-Live Stripe keys are refused until live payments are approved. Do not switch the Stripe account to live mode for this sandbox checkout.
+Until production environment variables are replaced, keep the current sandbox keys on Vercel. Production checkout continues to work with those sandbox keys after this change.
 
 There is no receipt email yet. Stripe Checkout can still email a receipt if that is enabled in the Stripe dashboard.
 
@@ -70,7 +74,7 @@ Set these on Vercel before accounts can work:
 - `AUTH_SECRET` for signing sessions and verification codes
 - `RESEND_API_KEY` and `EMAIL_FROM` so signup, verification, password reset, and price alerts can send through [Resend](https://resend.com/)
 - Optional `CRON_SECRET` if you want the daily `/api/alerts/check` job to require that bearer token. If it is unset, the route accepts `AUTH_SECRET` or a Vercel Cron request.
-- `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, and `STRIPE_PRICE_ID` for sandbox membership checkout
-- `STRIPE_WEBHOOK_SECRET` once the Stripe sandbox webhook is added. The site still builds without it.
+- `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, and `STRIPE_PRICE_ID` for membership checkout. Sandbox and live keys both work; use one Stripe mode for all four Stripe variables.
+- `STRIPE_WEBHOOK_SECRET` once the Stripe webhook is added for that same mode. The site still builds without it.
 
 A Vercel cron checks price alerts daily at 06:45 UTC, after the catalog refresh. Opening the dashboard or wishlist also checks that account's alerts.

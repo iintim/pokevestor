@@ -94,7 +94,7 @@ export async function createMembershipPortalSession(opts: {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not open the billing portal.";
     if (/No configuration provided/i.test(message) || /customer portal/i.test(message)) {
-      return { error: "The Stripe customer portal is not configured in the sandbox yet." };
+      return { error: "The Stripe customer portal is not configured yet." };
     }
     return { error: "Could not open the billing portal." };
   }
