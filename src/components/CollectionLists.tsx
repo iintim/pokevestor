@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { removePortfolioAction, removeWishlistAction } from "@/app/actions/collections";
+import { PctChange } from "@/components/PctChange";
+import { profitRatio, type PortfolioItem, type WishlistItem } from "@/lib/accounts/collections";
 import { usdToDisplay } from "@/lib/budget";
-import type { PortfolioItem, WishlistItem } from "@/lib/accounts/collections";
 import { cardHref, formatMoney, imageUrl, langBadge } from "@/lib/format";
 import type { CurrencyCode } from "@/lib/types";
 
@@ -26,6 +27,7 @@ export function PortfolioList({
         const unit = item.priceUsd != null ? usdToDisplay(item.priceUsd, currency) : null;
         const total = unit != null ? unit * item.quantity : null;
         const paid = item.paidUsd != null ? usdToDisplay(item.paidUsd, currency) : null;
+        const profit = profitRatio(item.priceUsd, item.paidUsd);
         return (
           <div key={item.card.id} className="collection-row">
             <Link href={cardHref(item.card.id)} className="collection-row__card">
@@ -41,6 +43,8 @@ export function PortfolioList({
             <div className="collection-row__meta">
               <span>Qty {item.quantity}</span>
               <span>Paid each {paid != null ? formatMoney(paid, currency) : "-"}</span>
+              <PctChange value={item.change30d} label="30-day" />
+              <PctChange value={profit} label="Profit" />
               <span className="price">{total != null ? formatMoney(total, currency) : "-"}</span>
               <form action={removePortfolioAction}>
                 <input type="hidden" name="cardId" value={item.card.id} />

@@ -105,11 +105,9 @@ export default async function CardPage({
                   ? `On the recent list. ${plainRankNote(monthRank, price?.change30d)}`
                   : "Not on the current recent list."}
               </p>
-              <p className="mt-2">
-                {yearRank
-                  ? `On the longer-term list. ${plainRankNote(yearRank, null, "year")}`
-                  : "The longer-term list needs more price history for this card."}
-              </p>
+              {yearRank ? (
+                <p className="mt-2">{`On the longer-term list. ${plainRankNote(yearRank, null, "year")}`}</p>
+              ) : null}
               <p className="mt-2">
                 Ranking{" "}
                 <Link href={`/cards/${encodeURIComponent(card.id)}?formula=v1`} className="text-[var(--teal)] underline">
