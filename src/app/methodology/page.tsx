@@ -7,8 +7,9 @@ export default function MethodologyPage() {
       <h1>How it works</h1>
       <NfaBanner />
       <p>
-        PokeYield uses two ranking methods, V1 and V2, to predict which Pokemon cards look strongest to invest in. The
-        rankings are a research starting point, not advice.
+        PokeYield uses two ranking methods, V1 and V2, to predict which Pokemon cards look strongest to invest in. Free
+        accounts and logged-out visitors see V1. Active members get V2. The rankings are a research starting point, not
+        advice.
       </p>
 
       <h2>Where the numbers come from</h2>
@@ -20,7 +21,10 @@ export default function MethodologyPage() {
       </ul>
 
       <h2>V1</h2>
-      <p>V1 is the default method. It ranks cards from recent price behaviour and how usable the current price is.</p>
+      <p>
+        V1 is the ranking for free accounts and logged-out visitors. It ranks cards from recent price behaviour and how
+        usable the current price is.
+      </p>
       <ul>
         <li>Cards whose price has risen recently rank higher.</li>
         <li>Cards whose price has moved unevenly rank lower than cards with a steadier price.</li>
@@ -29,7 +33,10 @@ export default function MethodologyPage() {
       </ul>
 
       <h2>V2</h2>
-      <p>V2 starts from the V1 score, then adjusts the ranking for qualities that often matter to collectors and investors:</p>
+      <p>
+        Active members get V2. It starts from the V1 score, then adjusts the ranking for qualities that often matter to
+        collectors and investors:
+      </p>
       <ul>
         <li>Well-known Pokemon, and popular card types such as ex, GX, VMAX, and VSTAR</li>
         <li>Notable rarities and printings, including special illustrations, holos, first edition, and shadowless cards</li>
@@ -39,7 +46,7 @@ export default function MethodologyPage() {
 
       <h2>Filters</h2>
       <ul>
-        <li>Method: V1 or V2</li>
+        <li>Method: V1 for everyone, and V2 for active members</li>
         <li>Language: all cards, or English, Japanese, or Chinese</li>
         <li>Older cards were released before October 2013. Newer cards are from then on.</li>
         <li>Budget keeps cards under the price you pick</li>

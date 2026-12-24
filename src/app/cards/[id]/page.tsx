@@ -13,7 +13,8 @@ import { fetchCardHistory } from "@/lib/data/history";
 import { getPrice, readRanks } from "@/lib/data/store";
 import { getActiveCurrency } from "@/lib/currency";
 import { formatMoney, formatPct, imageUrl, langBadge, plainRankNote, shortDash } from "@/lib/format";
-import { parseFormula } from "@/lib/filters";
+import { getMembershipForUser } from "@/lib/billing/membership";
+import { formulaForViewer } from "@/lib/billing/ranking";
 
 export default async function CardPage({
   params,
@@ -25,12 +26,18 @@ export default async function CardPage({
   const { id: rawId } = await params;
   const id = decodeURIComponent(rawId);
   const sp = await searchParams;
-  const formula = parseFormula(typeof sp.formula === "string" ? sp.formula : undefined);
   const card = getMappedCard(id);
   if (!card) notFound();
 
   const currency = await getActiveCurrency();
   const user = await getCurrentUser();
+  const membership =
+    user && accountIsUsable(user) ? await getMembershipForUser(user.id) : null;
+  const ranking = formulaForViewer(
+    typeof sp.formula === "string" ? sp.formula : undefined,
+    membership?.status,
+  );
+  const formula = ranking.formula;
   const price = getPrice(card.id);
   const ranks = readRanks();
   const monthRank = ranks.months[formula].find((r) => r.id === card.id);
@@ -120,10 +127,19 @@ export default async function CardPage({
                   V1
                 </Link>{" "}
                 ·{" "}
-                <Link href={`/cards/${encodeURIComponent(card.id)}?formula=v2`} className="text-[var(--teal)] underline">
-                  V2
-                </Link>
+                {ranking.isMember ? (
+                  <Link href={`/cards/${encodeURIComponent(card.id)}?formula=v2`} className="text-[var(--teal)] underline">
+                    V2
+                  </Link>
+                ) : (
+                  <Link href={user ? "/dashboard" : "/login?next=/dashboard"} className="text-[var(--teal)] underline">
+                    V2 · members
+                  </Link>
+                )}
               </p>
+              {ranking.v2Blocked ? (
+                <p className="mt-2 muted">V2 ranking is for active members. This card is showing the V1 rank.</p>
+              ) : null}
             </div>
           )}
 

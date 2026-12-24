@@ -7,6 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test --test-concurrency=1 src/lib/billing/*.test.ts",
     "ingest:catalog": "tsx scripts/ingest-catalog.ts",
     "ingest:prices": "tsx scripts/ingest-prices.ts",
     "compute:ranks": "tsx scripts/compute-ranks.ts",
@@ -18,7 +19,8 @@
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "recharts": "^3.11.3"
+    "recharts": "^3.11.3",
+    "stripe": "^23.4.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
