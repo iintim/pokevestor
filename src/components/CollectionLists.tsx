@@ -40,7 +40,7 @@ export function PortfolioList({
             </Link>
             <div className="collection-row__meta">
               <span>Qty {item.quantity}</span>
-              <span>Paid {paid != null ? formatMoney(paid, currency) : "-"}</span>
+              <span>Paid each {paid != null ? formatMoney(paid, currency) : "-"}</span>
               <span className="price">{total != null ? formatMoney(total, currency) : "-"}</span>
               <form action={removePortfolioAction}>
                 <input type="hidden" name="cardId" value={item.card.id} />
