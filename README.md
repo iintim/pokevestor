@@ -79,4 +79,4 @@ Set these on Vercel before accounts can work:
 - `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, and `STRIPE_PRICE_ID` for membership checkout. Sandbox and live keys both work; use one Stripe mode for all four Stripe variables.
 - `STRIPE_WEBHOOK_SECRET` once the Stripe webhook is added for that same mode. The site still builds without it.
 
-A Vercel cron checks price alerts daily at 06:45 UTC, after the catalog refresh. Opening the dashboard or wishlist also checks that account's alerts.
+A Vercel cron checks price alerts daily at 08:00 UTC, after the catalog refresh and Vercel redeploy. Opening the dashboard or wishlist also checks that account's alerts.

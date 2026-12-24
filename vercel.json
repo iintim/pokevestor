@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/alerts/check",
-      "schedule": "45 6 * * *"
+      "schedule": "0 8 * * *"
     }
   ]
 }
