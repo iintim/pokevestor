@@ -59,6 +59,25 @@ export async function sendVerificationEmail(opts: {
   });
 }
 
+export async function sendPasswordResetEmail(opts: {
+  to: string;
+  username: string;
+  code: string;
+}): Promise<void> {
+  await sendMail({
+    to: opts.to,
+    subject: "Your PokeYield password reset code",
+    text: [
+      `Hi ${opts.username},`,
+      "",
+      `Your PokeYield password reset code is ${opts.code}.`,
+      "It expires in 15 minutes.",
+      "",
+      "If you did not ask to reset a PokeYield password, you can ignore this email.",
+    ].join("\n"),
+  });
+}
+
 export async function sendPriceAlertEmail(opts: {
   to: string;
   username: string;

@@ -8,7 +8,7 @@ import {
   verifyPassword,
 } from "./crypto";
 import { VERIFY_CODE_MINUTES, VERIFY_MAX_ATTEMPTS, VERIFY_RESEND_SECONDS } from "./config";
-import { sendVerificationEmail } from "./email";
+import { sendPasswordResetEmail, sendVerificationEmail } from "./email";
 import {
   normalizeEmail,
   normalizeUsername,
@@ -292,4 +292,99 @@ export async function authenticate(
     return { error: "Username or password is not correct." };
   }
   return { user };
+}
+
+const RESET_GENERIC =
+  "If that account has a verified email, we sent a reset code. Check your email, then set a new password.";
+
+export async function requestPasswordReset(
+  login: string,
+): Promise<{ message: string; mailFailed?: boolean } | { error: string }> {
+  const value = login.trim();
+  if (!value) return { error: "Enter the username or email for the account." };
+
+  const user = await findUserByLogin(value);
+  if (!user) return { message: RESET_GENERIC };
+  if (!user.email || !user.emailVerified) {
+    return { error: "This account needs to add and verify an email before it can reset a password by email." };
+  }
+
+  const db = await getAccountsDb();
+  const existing = await db.execute({
+    sql: "SELECT sent_at FROM password_resets WHERE user_id = ?",
+    args: [user.id],
+  });
+  const sentAt = (existing.rows[0] as unknown as { sent_at: string } | undefined)?.sent_at;
+  if (sentAt && Date.now() - new Date(sentAt).getTime() < VERIFY_RESEND_SECONDS * 1000) {
+    return { message: RESET_GENERIC };
+  }
+
+  const code = newVerificationCode();
+  const expires = new Date(Date.now() + VERIFY_CODE_MINUTES * 60 * 1000).toISOString();
+  const now = new Date().toISOString();
+  await db.execute({
+    sql: `INSERT INTO password_resets (user_id, code_hash, expires_at, attempts, sent_at, mail_sent)
+          VALUES (?, ?, ?, 0, ?, 0)
+          ON CONFLICT(user_id) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0, sent_at = excluded.sent_at, mail_sent = 0`,
+    args: [user.id, hashSecretValue(`${user.id}:reset:${code}`), expires, now],
+  });
+
+  try {
+    await sendPasswordResetEmail({ to: user.email, username: user.username, code });
+    await db.execute({
+      sql: "UPDATE password_resets SET mail_sent = 1 WHERE user_id = ?",
+      args: [user.id],
+    });
+    return { message: RESET_GENERIC };
+  } catch {
+    await db.execute({
+      sql: "UPDATE password_resets SET sent_at = ?, mail_sent = 0 WHERE user_id = ?",
+      args: [new Date(0).toISOString(), user.id],
+    });
+    return {
+      message: "The reset email could not be sent. Try again after mail sending is working.",
+      mailFailed: true,
+    };
+  }
+}
+
+export async function resetPasswordWithCode(opts: {
+  login: string;
+  code: string;
+  password: string;
+}): Promise<{ ok: true } | { error: string }> {
+  const user = await findUserByLogin(opts.login);
+  if (!user || !user.emailVerified) {
+    return { error: "That reset code is not valid." };
+  }
+
+  const db = await getAccountsDb();
+  const result = await db.execute({
+    sql: "SELECT code_hash, expires_at, attempts FROM password_resets WHERE user_id = ?",
+    args: [user.id],
+  });
+  const row = result.rows[0] as unknown as { code_hash: string; expires_at: string; attempts: number } | undefined;
+  if (!row) return { error: "No reset code is waiting. Request a new one." };
+  if (row.attempts >= VERIFY_MAX_ATTEMPTS) return { error: "Too many tries. Request a new code." };
+  if (new Date(row.expires_at).getTime() < Date.now()) return { error: "That code has expired. Request a new one." };
+
+  const matches = safeEqualHex(row.code_hash, hashSecretValue(`${user.id}:reset:${opts.code.trim()}`));
+  if (!matches) {
+    await db.execute({
+      sql: "UPDATE password_resets SET attempts = attempts + 1 WHERE user_id = ?",
+      args: [user.id],
+    });
+    return { error: "That code is not correct." };
+  }
+
+  const passwordError = validatePassword(opts.password);
+  if (passwordError) return { error: passwordError };
+
+  await db.execute({
+    sql: "UPDATE users SET password_hash = ? WHERE id = ?",
+    args: [await hashPassword(opts.password), user.id],
+  });
+  await db.execute({ sql: "DELETE FROM password_resets WHERE user_id = ?", args: [user.id] });
+  await db.execute({ sql: "DELETE FROM sessions WHERE user_id = ?", args: [user.id] });
+  return { ok: true };
 }

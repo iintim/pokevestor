@@ -29,6 +29,11 @@ export function validatePassword(value: string): string | null {
   return null;
 }
 
+export function validatePasswordMatch(password: string, repeat: string): string | null {
+  if (password !== repeat) return "The two passwords do not match.";
+  return null;
+}
+
 export function validateCode(value: string): string | null {
   if (!/^\d{6}$/.test(value.trim())) return "Enter the 6-digit code from the email.";
   return null;

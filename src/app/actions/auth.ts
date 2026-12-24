@@ -8,15 +8,20 @@ import {
   accountIsUsable,
   authenticate,
   createAccount,
+  requestPasswordReset,
+  resetPasswordWithCode,
   resendVerificationCode,
   setAccountEmail,
   verifyEmailCode,
 } from "@/lib/accounts/users";
-import { validateCode } from "@/lib/accounts/validate";
+import { validateCode, validatePassword, validatePasswordMatch } from "@/lib/accounts/validate";
 
 export type AuthFormState = {
   error?: string;
   message?: string;
+  username?: string;
+  email?: string;
+  login?: string;
 } | undefined;
 
 function setupError(): string | null {
@@ -55,12 +60,19 @@ export async function signupAction(_prev: AuthFormState, formData: FormData): Pr
   const blocked = signupSetupError();
   if (blocked) return { error: blocked };
 
+  const username = String(formData.get("username") ?? "");
+  const email = String(formData.get("email") ?? "");
+  const password = String(formData.get("password") ?? "");
+  const repeat = String(formData.get("passwordRepeat") ?? "");
+  const matchError = validatePasswordMatch(password, repeat);
+  if (matchError) return { error: matchError, username, email };
+
   const result = await createAccount({
-    username: String(formData.get("username") ?? ""),
-    email: String(formData.get("email") ?? ""),
-    password: String(formData.get("password") ?? ""),
+    username,
+    email,
+    password,
   });
-  if ("error" in result) return { error: result.error };
+  if ("error" in result) return { error: result.error, username, email };
 
   await createSession(result.user.id);
   redirect(verifyPath(result.mailSent));
@@ -122,6 +134,41 @@ export async function addEmailAction(_prev: AuthFormState, formData: FormData): 
   const result = await setAccountEmail(user.id, String(formData.get("email") ?? ""));
   if ("error" in result) return { error: result.error };
   redirect(verifyPath(result.mailSent));
+}
+
+export async function forgotPasswordAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const blocked = setupError();
+  if (blocked) return { error: blocked };
+
+  const login = String(formData.get("login") ?? "");
+  const result = await requestPasswordReset(login);
+  if ("error" in result) return { error: result.error, login };
+  if (result.mailFailed) return { error: result.message, login };
+  return { message: result.message, login };
+}
+
+export async function resetPasswordAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const blocked = setupError();
+  if (blocked) return { error: blocked };
+
+  const password = String(formData.get("password") ?? "");
+  const repeat = String(formData.get("passwordRepeat") ?? "");
+  const passwordError = validatePassword(password);
+  if (passwordError) return { error: passwordError };
+  const matchError = validatePasswordMatch(password, repeat);
+  if (matchError) return { error: matchError };
+
+  const code = String(formData.get("code") ?? "");
+  const codeError = validateCode(code);
+  if (codeError) return { error: codeError };
+
+  const result = await resetPasswordWithCode({
+    login: String(formData.get("login") ?? ""),
+    code,
+    password,
+  });
+  if ("error" in result) return { error: result.error };
+  redirect("/login?reset=1");
 }
 
 export async function logoutAction(): Promise<void> {

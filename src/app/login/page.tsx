@@ -18,6 +18,7 @@ export default async function LoginPage({
   if (user) redirect("/verify");
   const sp = await searchParams;
   const nextPath = typeof sp.next === "string" ? sp.next : undefined;
+  const resetDone = sp.reset === "1";
   const ready = accountsReady();
 
   return (
@@ -25,6 +26,7 @@ export default async function LoginPage({
       <p className="eyebrow">Account</p>
       <h1 className="mt-2 text-3xl font-bold">Log in</h1>
       <p className="muted mt-2">Use the username or email and the password for your PokeYield account.</p>
+      {resetDone ? <p className="form-ok mt-3">Password updated. Log in with the new password.</p> : null}
       <div className="mt-5">
         <AccountSetupNotice />
       </div>
@@ -32,6 +34,9 @@ export default async function LoginPage({
         <LoginForm nextPath={nextPath} disabled={!ready} />
       </div>
       <p className="muted mt-4">
+        <Link href="/forgot-password">Forgot your password?</Link>
+      </p>
+      <p className="muted mt-2">
         Need an account? <Link href="/signup">Sign up</Link>
       </p>
     </section>
