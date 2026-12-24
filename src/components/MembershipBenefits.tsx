@@ -20,8 +20,8 @@ export function MembershipBenefits({
         <span className="chip chip-gold">{MEMBERSHIP_PRICE_LABEL}</span>
       </div>
       <p className="muted mt-2 max-w-3xl">
-        A free account can keep a wishlist and a portfolio. Paid membership, including complimentary membership, adds the
-        V2 ranking and email alerts for tracked wishlist cards.
+        A free account can keep a wishlist and a portfolio. Paid membership, including complimentary membership, includes
+        everything a free account includes, plus the V2 ranking and email alerts for tracked wishlist cards.
       </p>
       <div className="membership-benefits__grid mt-5">
         <article className="membership-benefits__card">
@@ -37,7 +37,11 @@ export function MembershipBenefits({
           <p className="eyebrow">Membership · {MEMBERSHIP_PRICE_LABEL}</p>
           <h3 className="mt-2 text-lg font-bold">V2 ranking and email alerts</h3>
           <ul>
-            <li>The V2 ranking, with V1 still available</li>
+            <li>Everything a free account includes: a wishlist and a portfolio</li>
+            <li>
+              The V2 ranking, a more accurate formula than V1. It starts from the V1 score, then also looks at popularity,
+              card type, set, and print pattern. V1 stays available.
+            </li>
             <li>Email alerts for cards on your wishlist</li>
             <li>Choose alert types: a target price, a price drop, or a new low since the alert was set</li>
           </ul>
