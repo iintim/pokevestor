@@ -23,10 +23,10 @@ export default async function DashboardPage() {
 
   return (
     <div>
-      <section className="anim-rise">
+      <section className="dashboard-intro">
         <p className="eyebrow">Account</p>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Hello, {user.username}</h1>
-        <p className="muted mt-2 max-w-2xl text-lg">
+        <p className="dashboard-intro__lead mt-2 max-w-2xl text-lg">
           Track cards you own and cards you want to watch. Values use the current prices on this site.
         </p>
         <div className="mt-5">

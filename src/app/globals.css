@@ -296,6 +296,16 @@ a:hover .brand-logo__yield {
   font-family: inherit;
 }
 
+.dashboard-intro h1 {
+  color: var(--text);
+  opacity: 1;
+}
+
+.dashboard-intro__lead {
+  color: #d7e2ef;
+  opacity: 1;
+}
+
 .account-page {
   max-width: 32rem;
 }
