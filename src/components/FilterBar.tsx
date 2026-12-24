@@ -12,6 +12,7 @@ type Props = {
   era: EraFilter;
   maxPrice: number | null;
   showFormula?: boolean;
+  canUseV2?: boolean;
   q?: string;
 };
 
@@ -40,6 +41,7 @@ export function FilterBar({
   era,
   maxPrice,
   showFormula = true,
+  canUseV2 = false,
   q,
 }: Props) {
   const common = {
@@ -62,9 +64,15 @@ export function FilterBar({
             <SegLink href={`${basePath}${buildQuery({ ...common, formula: "v1" })}`} active={formula === "v1"}>
               V1
             </SegLink>
-            <SegLink href={`${basePath}${buildQuery({ ...common, formula: "v2" })}`} active={formula === "v2"}>
-              V2
-            </SegLink>
+            {canUseV2 ? (
+              <SegLink href={`${basePath}${buildQuery({ ...common, formula: "v2" })}`} active={formula === "v2"}>
+                V2
+              </SegLink>
+            ) : (
+              <SegLink href="/dashboard" active={false}>
+                V2 · members
+              </SegLink>
+            )}
           </div>
         </div>
       ) : null}

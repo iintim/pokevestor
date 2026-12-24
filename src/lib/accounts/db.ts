@@ -11,7 +11,10 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   email_verified INTEGER NOT NULL DEFAULT 0,
   verification_required INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  stripe_customer_id TEXT,
+  stripe_subscription_id TEXT,
+  subscription_status TEXT NOT NULL DEFAULT 'none'
 );
 
 CREATE TABLE IF NOT EXISTS email_codes (
@@ -131,10 +134,16 @@ async function migrate(client: Client) {
     await addColumnIfMissing(client, "users", "email", "TEXT");
     await addColumnIfMissing(client, "users", "email_verified", "INTEGER NOT NULL DEFAULT 0");
     await addColumnIfMissing(client, "users", "verification_required", "INTEGER NOT NULL DEFAULT 0");
+    await addColumnIfMissing(client, "users", "stripe_customer_id", "TEXT");
+    await addColumnIfMissing(client, "users", "stripe_subscription_id", "TEXT");
+    await addColumnIfMissing(client, "users", "subscription_status", "TEXT NOT NULL DEFAULT 'none'");
   }
 
   await client.execute(
     "CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users(email) WHERE email IS NOT NULL AND email != ''",
+  );
+  await client.execute(
+    "CREATE UNIQUE INDEX IF NOT EXISTS users_stripe_customer_unique ON users(stripe_customer_id) WHERE stripe_customer_id IS NOT NULL AND stripe_customer_id != ''",
   );
 
   const codeColumns = await tableColumns(client, "email_codes");

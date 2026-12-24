@@ -8,7 +8,11 @@ import { maxPriceToUsd, usdToDisplay } from "@/lib/budget";
 import { getMappedCard, matchesEra, matchesLang } from "@/lib/data/cards";
 import { getPrice, readMeta, readRanks } from "@/lib/data/store";
 import { getActiveCurrency } from "@/lib/currency";
-import { parseEra, parseFormula, parseHorizon, parseLang, parseMaxPrice } from "@/lib/filters";
+import { parseEra, parseHorizon, parseLang, parseMaxPrice } from "@/lib/filters";
+import { getCurrentUser } from "@/lib/accounts/session";
+import { accountIsUsable } from "@/lib/accounts/users";
+import { getMembershipForUser } from "@/lib/billing/membership";
+import { formulaForViewer } from "@/lib/billing/ranking";
 
 export default async function HomePage({
   searchParams,
@@ -16,7 +20,14 @@ export default async function HomePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const formula = parseFormula(typeof sp.formula === "string" ? sp.formula : undefined);
+  const user = await getCurrentUser();
+  const membership =
+    user && accountIsUsable(user) ? await getMembershipForUser(user.id) : null;
+  const ranking = formulaForViewer(
+    typeof sp.formula === "string" ? sp.formula : undefined,
+    membership?.status,
+  );
+  const formula = ranking.formula;
   const horizon = parseHorizon(typeof sp.horizon === "string" ? sp.horizon : undefined);
   const lang = parseLang(typeof sp.lang === "string" ? sp.lang : undefined);
   const era = parseEra(typeof sp.era === "string" ? sp.era : undefined);
@@ -109,8 +120,22 @@ export default async function HomePage({
             lang={lang}
             era={era}
             maxPrice={maxPrice}
+            canUseV2={ranking.isMember}
           />
         </div>
+        {ranking.v2Blocked ? (
+          <p className="muted mt-3">
+            V2 ranking is for active members. This list is using V1.{" "}
+            <Link href={user ? "/dashboard" : "/login?next=/dashboard"} className="text-[var(--teal)] underline">
+              {user ? "Subscribe from the dashboard" : "Log in to subscribe"}
+            </Link>
+            .
+          </p>
+        ) : ranking.isMember ? (
+          <p className="muted mt-3">Active membership unlocks the V2 ranking. V1 stays available.</p>
+        ) : (
+          <p className="muted mt-3">Free accounts and logged-out visitors use the V1 ranking. Members get V2.</p>
+        )}
 
         <div className="panel mt-6 px-4 sm:px-5">
           {picks.length === 0 ? (

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CollectionSearch } from "@/components/CollectionSearch";
 import { EmailSetupNotice } from "@/components/EmailSetupNotice";
+import { MembershipPanel } from "@/components/MembershipPanel";
 import { NfaBanner } from "@/components/NfaBanner";
 import { PctChange } from "@/components/PctChange";
 import { PortfolioList, WishlistList } from "@/components/CollectionLists";
@@ -10,6 +11,8 @@ import { requireUsableUser } from "@/lib/accounts/session";
 import { usdToDisplay } from "@/lib/budget";
 import { getActiveCurrency } from "@/lib/currency";
 import { formatMoney } from "@/lib/format";
+import { stripeCheckoutBlockedReason } from "@/lib/billing/config";
+import { getMembershipForUser } from "@/lib/billing/membership";
 
 export const metadata = { title: "Dashboard" };
 
@@ -22,6 +25,7 @@ export default async function DashboardPage() {
   const totals = portfolioTotals(portfolio);
   const current = usdToDisplay(totals.currentUsd, currency);
   const paid = totals.paidUsd != null ? usdToDisplay(totals.paidUsd, currency) : null;
+  const membership = await getMembershipForUser(user.id);
 
   return (
     <div>
@@ -38,6 +42,13 @@ export default async function DashboardPage() {
           <EmailSetupNotice user={user} />
         </div>
       </section>
+
+      <MembershipPanel
+        status={membership?.status ?? "none"}
+        hasCustomer={Boolean(membership?.stripeCustomerId)}
+        checkoutBlockedReason={stripeCheckoutBlockedReason()}
+        emailVerified={user.emailVerified}
+      />
 
       <div className="stat-row mt-6">
         <div className="stat-pill">

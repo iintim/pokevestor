@@ -403,6 +403,10 @@ a:hover .brand-logo__yield {
   gap: 0.6rem;
 }
 
+.membership-panel .section-head {
+  margin-bottom: 0.6rem;
+}
+
 .form-error {
   color: var(--danger);
   margin: 0;
