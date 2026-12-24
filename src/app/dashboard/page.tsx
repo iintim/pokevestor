@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { CollectionSearch } from "@/components/CollectionSearch";
+import { EmailSetupNotice } from "@/components/EmailSetupNotice";
 import { NfaBanner } from "@/components/NfaBanner";
 import { PctChange } from "@/components/PctChange";
 import { PortfolioList, WishlistList } from "@/components/CollectionLists";
+import { checkPriceAlertsForUser } from "@/lib/accounts/alerts";
 import { listPortfolio, listWishlist, portfolioTotals } from "@/lib/accounts/collections";
-import { getCurrentUser } from "@/lib/accounts/session";
+import { requireUsableUser } from "@/lib/accounts/session";
 import { usdToDisplay } from "@/lib/budget";
 import { getActiveCurrency } from "@/lib/currency";
 import { formatMoney } from "@/lib/format";
@@ -13,8 +14,8 @@ import { formatMoney } from "@/lib/format";
 export const metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login?next=/dashboard");
+  const user = await requireUsableUser("/dashboard");
+  await checkPriceAlertsForUser(user.id);
   const currency = await getActiveCurrency();
   const portfolio = await listPortfolio(user.id);
   const wishlist = await listWishlist(user.id);
@@ -32,6 +33,9 @@ export default async function DashboardPage() {
         </p>
         <div className="mt-5">
           <NfaBanner />
+        </div>
+        <div className="mt-5">
+          <EmailSetupNotice user={user} />
         </div>
       </section>
 
@@ -84,7 +88,7 @@ export default async function DashboardPage() {
         </div>
         <CollectionSearch currency={currency} mode="wishlist" />
         <div className="mt-4">
-          <WishlistList items={wishlist} currency={currency} />
+          <WishlistList items={wishlist} currency={currency} canSetAlerts={user.emailVerified} />
         </div>
       </section>
     </div>

@@ -33,11 +33,19 @@ The live site is https://pokeyield.co.uk and deploys from `main` on Vercel. Verc
 
 ## Accounts
 
-People can create an account with a username and password, then keep a portfolio and a wishlist. Signup does not use email.
+People can create an account with a username, email, and password, then keep a portfolio and a wishlist. After signup, PokeYield emails a 6-digit code from `EMAIL_FROM`. The new account cannot be used until that code is entered.
+
+Accounts created before email signup can still log in. They are asked to add and verify an email. A verified email is required before a wishlist card can have a price alert. When the site price later crosses that target, PokeYield emails the account.
+
+There is no purchase or subscription flow yet, so receipt emails wait until subscriptions exist.
 
 Local `next dev` stores accounts in `data/accounts.sqlite`. On Vercel that file would disappear, so production needs a free [Turso](https://turso.tech/) database.
 
 Set these on Vercel before accounts can work:
 
 - `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` for persistent account storage
-- `AUTH_SECRET` for signing sessions
+- `AUTH_SECRET` for signing sessions and verification codes
+- `RESEND_API_KEY` and `EMAIL_FROM` so signup, verification, and price alerts can send through [Resend](https://resend.com/)
+- Optional `CRON_SECRET` if you want the daily `/api/alerts/check` job to require that bearer token. If it is unset, the route accepts `AUTH_SECRET` or a Vercel Cron request.
+
+A Vercel cron checks price alerts daily at 06:45 UTC, after the catalog refresh. Opening the dashboard or wishlist also checks that account's alerts.

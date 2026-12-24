@@ -6,6 +6,7 @@ import { NfaBanner } from "@/components/NfaBanner";
 import { PriceChart } from "@/components/PriceChart";
 import { PriceStatus } from "@/components/PriceStatus";
 import { getCurrentUser } from "@/lib/accounts/session";
+import { accountIsUsable } from "@/lib/accounts/users";
 import { usdToDisplay } from "@/lib/budget";
 import { getMappedCard } from "@/lib/data/cards";
 import { fetchCardHistory } from "@/lib/data/history";
@@ -66,7 +67,12 @@ export default async function CardPage({
             {card.setName} · {card.number} · {card.rarity || "Unknown rarity"}
           </p>
 
-          <CardAccountActions cardId={card.id} signedIn={Boolean(user)} currency={currency} />
+          <CardAccountActions
+            cardId={card.id}
+            signedIn={Boolean(user && accountIsUsable(user))}
+            needsVerify={Boolean(user && !accountIsUsable(user))}
+            currency={currency}
+          />
 
           <div className="stat-row">
             <div className="stat-pill">

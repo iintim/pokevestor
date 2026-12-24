@@ -5,7 +5,7 @@ export function AccountSetupNotice() {
   if (gaps.length === 0) return null;
   return (
     <div className="empty-state" role="status">
-      <p>Accounts need persistent storage on the live host. These values are not set yet:</p>
+      <p>Accounts need these values before every feature can work:</p>
       <ul className="setup-gap-list">
         {gaps.map((gap) => (
           <li key={gap.name}>

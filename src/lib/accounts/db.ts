@@ -7,8 +7,21 @@ const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  email TEXT,
   password_hash TEXT NOT NULL,
+  email_verified INTEGER NOT NULL DEFAULT 0,
+  verification_required INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS email_codes (
+  user_id TEXT PRIMARY KEY,
+  code_hash TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  sent_at TEXT NOT NULL,
+  mail_sent INTEGER NOT NULL DEFAULT 0,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -32,6 +45,17 @@ CREATE TABLE IF NOT EXISTS wishlist_items (
   user_id TEXT NOT NULL,
   card_id TEXT NOT NULL,
   created_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, card_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS price_alerts (
+  user_id TEXT NOT NULL,
+  card_id TEXT NOT NULL,
+  target_usd REAL NOT NULL,
+  last_seen_usd REAL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
   PRIMARY KEY (user_id, card_id),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
@@ -79,18 +103,33 @@ async function tableColumns(client: Client, table: string): Promise<string[]> {
   return result.rows.map((row) => String((row as unknown as { name: string }).name));
 }
 
+async function addColumnIfMissing(client: Client, table: string, column: string, definition: string) {
+  const columns = await tableColumns(client, table);
+  if (!columns.includes(column)) {
+    await client.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
 async function migrate(client: Client) {
   await client.execute("PRAGMA foreign_keys = ON");
-  const userColumns = await tableColumns(client, "users");
-  if (userColumns.includes("email") || userColumns.includes("email_verified")) {
-    await client.execute("DROP TABLE IF EXISTS email_codes");
-    await client.execute("DROP TABLE IF EXISTS sessions");
-    await client.execute("DROP TABLE IF EXISTS portfolio_items");
-    await client.execute("DROP TABLE IF EXISTS wishlist_items");
-    await client.execute("DROP TABLE IF EXISTS users");
-  }
   for (const statement of SCHEMA.split(";").map((part) => part.trim()).filter(Boolean)) {
     await client.execute(statement);
+  }
+
+  const userColumns = await tableColumns(client, "users");
+  if (userColumns.length > 0) {
+    await addColumnIfMissing(client, "users", "email", "TEXT");
+    await addColumnIfMissing(client, "users", "email_verified", "INTEGER NOT NULL DEFAULT 0");
+    await addColumnIfMissing(client, "users", "verification_required", "INTEGER NOT NULL DEFAULT 0");
+  }
+
+  await client.execute(
+    "CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users(email) WHERE email IS NOT NULL AND email != ''",
+  );
+
+  const codeColumns = await tableColumns(client, "email_codes");
+  if (codeColumns.length > 0) {
+    await addColumnIfMissing(client, "email_codes", "mail_sent", "INTEGER NOT NULL DEFAULT 0");
   }
 }
 

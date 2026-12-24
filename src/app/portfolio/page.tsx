@@ -1,10 +1,10 @@
-import { redirect } from "next/navigation";
 import { CollectionSearch } from "@/components/CollectionSearch";
+import { EmailSetupNotice } from "@/components/EmailSetupNotice";
 import { NfaBanner } from "@/components/NfaBanner";
 import { PctChange } from "@/components/PctChange";
 import { PortfolioList } from "@/components/CollectionLists";
 import { listPortfolio, portfolioTotals } from "@/lib/accounts/collections";
-import { getCurrentUser } from "@/lib/accounts/session";
+import { requireUsableUser } from "@/lib/accounts/session";
 import { usdToDisplay } from "@/lib/budget";
 import { getActiveCurrency } from "@/lib/currency";
 import { formatMoney } from "@/lib/format";
@@ -12,8 +12,7 @@ import { formatMoney } from "@/lib/format";
 export const metadata = { title: "Portfolio" };
 
 export default async function PortfolioPage() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login?next=/portfolio");
+  const user = await requireUsableUser("/portfolio");
   const currency = await getActiveCurrency();
   const items = await listPortfolio(user.id);
   const totals = portfolioTotals(items);
@@ -28,6 +27,9 @@ export default async function PortfolioPage() {
         </p>
         <div className="mt-5">
           <NfaBanner />
+        </div>
+        <div className="mt-5">
+          <EmailSetupNotice user={user} />
         </div>
       </section>
       <div className="stat-row mt-6">

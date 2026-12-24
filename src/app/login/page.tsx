@@ -4,6 +4,7 @@ import { AccountSetupNotice } from "@/components/AccountSetupNotice";
 import { LoginForm } from "@/components/AuthForms";
 import { accountsReady } from "@/lib/accounts/config";
 import { getCurrentUser } from "@/lib/accounts/session";
+import { accountIsUsable } from "@/lib/accounts/users";
 
 export const metadata = { title: "Log in" };
 
@@ -13,7 +14,8 @@ export default async function LoginPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const user = await getCurrentUser();
-  if (user) redirect("/dashboard");
+  if (user && accountIsUsable(user)) redirect("/dashboard");
+  if (user) redirect("/verify");
   const sp = await searchParams;
   const nextPath = typeof sp.next === "string" ? sp.next : undefined;
   const ready = accountsReady();
@@ -22,7 +24,7 @@ export default async function LoginPage({
     <section className="account-page">
       <p className="eyebrow">Account</p>
       <h1 className="mt-2 text-3xl font-bold">Log in</h1>
-      <p className="muted mt-2">Use the username and password for your PokeYield account.</p>
+      <p className="muted mt-2">Use the username or email and the password for your PokeYield account.</p>
       <div className="mt-5">
         <AccountSetupNotice />
       </div>

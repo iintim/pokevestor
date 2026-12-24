@@ -1,22 +1,27 @@
 import Link from "next/link";
 import { AccountSetupNotice } from "@/components/AccountSetupNotice";
 import { SignupForm } from "@/components/AuthForms";
-import { accountsReady } from "@/lib/accounts/config";
+import { signupReady } from "@/lib/accounts/config";
 import { getCurrentUser } from "@/lib/accounts/session";
+import { accountIsUsable } from "@/lib/accounts/users";
 import { redirect } from "next/navigation";
 
 export const metadata = { title: "Sign up" };
 
 export default async function SignupPage() {
   const user = await getCurrentUser();
-  if (user) redirect("/dashboard");
-  const ready = accountsReady();
+  if (user && accountIsUsable(user)) redirect("/dashboard");
+  if (user) redirect("/verify");
+  const ready = signupReady();
 
   return (
     <section className="account-page">
       <p className="eyebrow">Account</p>
       <h1 className="mt-2 text-3xl font-bold">Create a PokeYield account</h1>
-      <p className="muted mt-2">Pick a username and password to create your account.</p>
+      <p className="muted mt-2">
+        Enter a username, email, and password. We email a verification code, and the account stays unused until that
+        code is entered.
+      </p>
       <div className="mt-5">
         <AccountSetupNotice />
       </div>

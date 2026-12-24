@@ -1,8 +1,9 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { getAccountsDb } from "./db";
 import { newId, readSignedCookieValue, signCookieValue } from "./crypto";
 import { SESSION_COOKIE, SESSION_DAYS } from "./config";
-import { findUserById, type AccountUser } from "./users";
+import { accountIsUsable, findUserById, type AccountUser } from "./users";
 import { accountsStorageReady } from "./db";
 import { authSecretConfigured, isHostedRuntime } from "./config";
 
@@ -66,4 +67,11 @@ export async function getCurrentUser(): Promise<AccountUser | null> {
   } catch {
     return null;
   }
+}
+
+export async function requireUsableUser(nextPath: string): Promise<AccountUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect(`/login?next=${nextPath}`);
+  if (!accountIsUsable(user)) redirect("/verify");
+  return user;
 }

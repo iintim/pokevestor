@@ -1,6 +1,7 @@
 import { getMappedCard } from "@/lib/data/cards";
 import { getPrice } from "@/lib/data/store";
 import type { SlimCard } from "@/lib/types";
+import { listPriceAlerts } from "./alerts";
 import { getAccountsDb } from "./db";
 
 export type PortfolioItem = {
@@ -14,6 +15,7 @@ export type PortfolioItem = {
 export type WishlistItem = {
   card: SlimCard;
   priceUsd: number | null;
+  alertTargetUsd: number | null;
 };
 
 function langOrder(language: string): number {
@@ -59,6 +61,7 @@ export async function listWishlist(userId: string): Promise<WishlistItem[]> {
     sql: "SELECT card_id FROM wishlist_items WHERE user_id = ?",
     args: [userId],
   });
+  const alerts = new Map((await listPriceAlerts(userId)).map((alert) => [alert.cardId, alert.targetUsd]));
   const items: WishlistItem[] = [];
   for (const raw of result.rows) {
     const row = raw as unknown as { card_id: string };
@@ -67,6 +70,7 @@ export async function listWishlist(userId: string): Promise<WishlistItem[]> {
     items.push({
       card,
       priceUsd: getPrice(card.id)?.usd ?? null,
+      alertTargetUsd: alerts.get(card.id) ?? null,
     });
   }
   return sortCards(items);

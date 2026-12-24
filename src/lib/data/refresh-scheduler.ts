@@ -57,6 +57,15 @@ async function runRefresh() {
     console.log(
       `[pokeyield] refreshed catalog/prices as of ${meta.generatedAt} (${meta.totalCards} cards, ${meta.priced} priced)`,
     );
+    try {
+      const { checkAllPriceAlerts } = await import("../accounts/alerts");
+      const alerts = await checkAllPriceAlerts();
+      if (alerts.checked > 0) {
+        console.log(`[pokeyield] checked ${alerts.checked} price alerts (${alerts.sent} emailed)`);
+      }
+    } catch (alertErr) {
+      console.error("[pokeyield] price alert check failed", alertErr);
+    }
   } catch (err) {
     s.lastError = err instanceof Error ? err.message : String(err);
     console.error("[pokeyield] refresh failed", err);

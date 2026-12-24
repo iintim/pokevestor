@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { maxPriceToUsd } from "@/lib/budget";
 import { getActiveCurrency } from "@/lib/currency";
+import { removePriceAlert, upsertPriceAlert } from "@/lib/accounts/alerts";
 import {
   addWishlistItem,
   removePortfolioItem,
@@ -11,12 +12,14 @@ import {
   upsertPortfolioItem,
 } from "@/lib/accounts/collections";
 import { getCurrentUser } from "@/lib/accounts/session";
+import { accountIsUsable } from "@/lib/accounts/users";
 
 export type CollectionFormState = { error?: string; message?: string } | undefined;
 
 async function requireSignedIn() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard");
+  if (!accountIsUsable(user)) redirect("/verify");
   return user;
 }
 
@@ -82,6 +85,42 @@ export async function addWishlistAction(
 
 export async function removeWishlistAction(formData: FormData): Promise<void> {
   const user = await requireSignedIn();
-  await removeWishlistItem(user.id, String(formData.get("cardId") ?? ""));
+  const cardId = String(formData.get("cardId") ?? "");
+  await removeWishlistItem(user.id, cardId);
+  await removePriceAlert(user.id, cardId);
+  refreshAccountPages();
+}
+
+export async function savePriceAlertAction(
+  _prev: CollectionFormState,
+  formData: FormData,
+): Promise<CollectionFormState> {
+  const user = await requireSignedIn();
+  if (!user.emailVerified || !user.email) {
+    return { error: "Add and verify an email before setting a price alert." };
+  }
+  const cardId = String(formData.get("cardId") ?? "");
+  const targetRaw = String(formData.get("target") ?? "").trim();
+  const targetDisplay = Number(targetRaw);
+  if (!Number.isFinite(targetDisplay) || targetDisplay <= 0) {
+    return { error: "Enter a target price greater than zero." };
+  }
+  const currency = await getActiveCurrency();
+  const targetUsd = maxPriceToUsd(targetDisplay, currency);
+  if (targetUsd == null) return { error: "Enter a target price greater than zero." };
+
+  const result = await upsertPriceAlert({
+    userId: user.id,
+    cardId,
+    targetUsd,
+  });
+  if (result.error) return { error: result.error };
+  refreshAccountPages();
+  return { message: "Price alert saved. We will email you when the site price crosses that target." };
+}
+
+export async function clearPriceAlertAction(formData: FormData): Promise<void> {
+  const user = await requireSignedIn();
+  await removePriceAlert(user.id, String(formData.get("cardId") ?? ""));
   refreshAccountPages();
 }

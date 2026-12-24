@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { removePortfolioAction, removeWishlistAction } from "@/app/actions/collections";
 import { PctChange } from "@/components/PctChange";
+import { PriceAlertForm } from "@/components/PriceAlertForm";
 import { profitRatio, type PortfolioItem, type WishlistItem } from "@/lib/accounts/collections";
 import { usdToDisplay } from "@/lib/budget";
 import { cardHref, formatMoney, imageUrl, langBadge } from "@/lib/format";
@@ -63,9 +64,11 @@ export function PortfolioList({
 export function WishlistList({
   items,
   currency,
+  canSetAlerts,
 }: {
   items: WishlistItem[];
   currency: CurrencyCode;
+  canSetAlerts: boolean;
 }) {
   if (items.length === 0) {
     return (
@@ -79,8 +82,9 @@ export function WishlistList({
     <div className="panel px-4 sm:px-5">
       {items.map((item) => {
         const price = item.priceUsd != null ? usdToDisplay(item.priceUsd, currency) : null;
+        const target = item.alertTargetUsd != null ? usdToDisplay(item.alertTargetUsd, currency) : null;
         return (
-          <div key={item.card.id} className="collection-row">
+          <div key={item.card.id} className="collection-row collection-row--wishlist">
             <Link href={cardHref(item.card.id)} className="collection-row__card">
               <Thumb image={item.card.image} />
               <span>
@@ -99,6 +103,13 @@ export function WishlistList({
                   Remove
                 </button>
               </form>
+            </div>
+            <div className="collection-row__alert">
+              {canSetAlerts ? (
+                <PriceAlertForm cardId={item.card.id} currency={currency} currentTarget={target} />
+              ) : (
+                <span className="muted">Verify an email to set a price alert.</span>
+              )}
             </div>
           </div>
         );
