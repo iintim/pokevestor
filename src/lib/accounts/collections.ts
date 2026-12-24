@@ -8,6 +8,7 @@ export type PortfolioItem = {
   quantity: number;
   paidUsd: number | null;
   priceUsd: number | null;
+  change30d: number | null;
 };
 
 export type WishlistItem = {
@@ -40,11 +41,13 @@ export async function listPortfolio(userId: string): Promise<PortfolioItem[]> {
     const row = raw as unknown as { card_id: string; quantity: number; paid_usd: number | null };
     const card = getMappedCard(row.card_id);
     if (!card) continue;
+    const price = getPrice(card.id);
     items.push({
       card,
       quantity: Number(row.quantity),
       paidUsd: row.paid_usd == null ? null : Number(row.paid_usd),
-      priceUsd: getPrice(card.id)?.usd ?? null,
+      priceUsd: price?.usd ?? null,
+      change30d: price?.change30d ?? null,
     });
   }
   return sortCards(items);
@@ -124,24 +127,52 @@ export async function removeWishlistItem(userId: string, cardId: string): Promis
   });
 }
 
+export function profitRatio(currentUsd: number | null, paidUsd: number | null): number | null {
+  if (currentUsd == null || paidUsd == null || paidUsd <= 0) return null;
+  return (currentUsd - paidUsd) / paidUsd;
+}
+
 export function portfolioTotals(items: PortfolioItem[]): {
   currentUsd: number;
   paidUsd: number | null;
   pricedCount: number;
+  profitPct: number | null;
+  change30d: number | null;
 } {
   let currentUsd = 0;
   let paidUsd = 0;
   let paidKnown = false;
   let pricedCount = 0;
+  let paidCurrentUsd = 0;
+  let paidForProfit = 0;
+  let profitKnown = false;
+  let changeWeight = 0;
+  let changeSum = 0;
   for (const item of items) {
     if (item.priceUsd != null) {
-      currentUsd += item.priceUsd * item.quantity;
+      const holding = item.priceUsd * item.quantity;
+      currentUsd += holding;
       pricedCount += 1;
+      if (item.change30d != null) {
+        changeSum += item.change30d * holding;
+        changeWeight += holding;
+      }
+      if (item.paidUsd != null && item.paidUsd > 0) {
+        paidCurrentUsd += holding;
+        paidForProfit += item.paidUsd * item.quantity;
+        profitKnown = true;
+      }
     }
     if (item.paidUsd != null) {
       paidUsd += item.paidUsd * item.quantity;
       paidKnown = true;
     }
   }
-  return { currentUsd, paidUsd: paidKnown ? paidUsd : null, pricedCount };
+  return {
+    currentUsd,
+    paidUsd: paidKnown ? paidUsd : null,
+    pricedCount,
+    profitPct: profitKnown ? profitRatio(paidCurrentUsd, paidForProfit) : null,
+    change30d: changeWeight > 0 ? changeSum / changeWeight : null,
+  };
 }

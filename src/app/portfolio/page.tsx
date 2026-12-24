@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { CollectionSearch } from "@/components/CollectionSearch";
 import { NfaBanner } from "@/components/NfaBanner";
+import { PctChange } from "@/components/PctChange";
 import { PortfolioList } from "@/components/CollectionLists";
 import { listPortfolio, portfolioTotals } from "@/lib/accounts/collections";
 import { getCurrentUser } from "@/lib/accounts/session";
@@ -39,6 +40,18 @@ export default async function PortfolioPage() {
             {totals.paidUsd != null ? formatMoney(usdToDisplay(totals.paidUsd, currency), currency) : "-"}
           </strong>
           <span className="muted text-sm">Amount paid</span>
+        </div>
+        <div className="stat-pill">
+          <strong>
+            <PctChange value={totals.change30d} />
+          </strong>
+          <span className="muted text-sm">Portfolio 30-day change</span>
+        </div>
+        <div className="stat-pill">
+          <strong>
+            <PctChange value={totals.profitPct} />
+          </strong>
+          <span className="muted text-sm">Profit vs paid</span>
         </div>
       </div>
       <div className="mt-6">

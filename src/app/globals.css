@@ -457,6 +457,34 @@ a:hover .brand-logo__yield {
   font-size: 0.92rem;
 }
 
+.pct-change {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.pct-change--up {
+  color: var(--teal);
+}
+
+.pct-change--down {
+  color: var(--danger);
+}
+
+.pct-change--blank {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.pct-change__label {
+  margin-right: 0.3rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.stat-pill .pct-change {
+  font-size: 1.05rem;
+}
+
 @media (max-width: 720px) {
   .collection-row {
     grid-template-columns: 1fr;

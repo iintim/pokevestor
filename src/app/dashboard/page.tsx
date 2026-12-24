@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CollectionSearch } from "@/components/CollectionSearch";
 import { NfaBanner } from "@/components/NfaBanner";
+import { PctChange } from "@/components/PctChange";
 import { PortfolioList, WishlistList } from "@/components/CollectionLists";
 import { listPortfolio, listWishlist, portfolioTotals } from "@/lib/accounts/collections";
 import { getCurrentUser } from "@/lib/accounts/session";
@@ -50,6 +51,18 @@ export default async function DashboardPage() {
         <div className="stat-pill">
           <strong>{wishlist.length}</strong>
           <span className="muted text-sm">Wishlist cards</span>
+        </div>
+        <div className="stat-pill">
+          <strong>
+            <PctChange value={totals.change30d} />
+          </strong>
+          <span className="muted text-sm">Portfolio 30-day change</span>
+        </div>
+        <div className="stat-pill">
+          <strong>
+            <PctChange value={totals.profitPct} />
+          </strong>
+          <span className="muted text-sm">Profit vs paid</span>
         </div>
       </div>
 
