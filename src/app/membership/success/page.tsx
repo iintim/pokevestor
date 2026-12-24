@@ -38,7 +38,7 @@ export default async function MembershipSuccessPage({
       </div>
       <p className="muted mt-4">
         {active
-          ? "This account now uses the V2 ranking. Price alerts stay available."
+          ? "This account now uses the V2 ranking and can set email alerts on wishlist cards."
           : "Stripe returned you to PokeYield. If the membership is not active yet, wait a moment and refresh, or open the dashboard."}
       </p>
       {syncError ? <p className="form-error mt-3">{syncError}</p> : null}

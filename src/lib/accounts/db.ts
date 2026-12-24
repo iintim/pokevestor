@@ -70,6 +70,10 @@ CREATE TABLE IF NOT EXISTS price_alerts (
   last_seen_usd REAL,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
+  alert_target INTEGER NOT NULL DEFAULT 1,
+  alert_drop INTEGER NOT NULL DEFAULT 0,
+  alert_site_low INTEGER NOT NULL DEFAULT 0,
+  min_seen_usd REAL,
   PRIMARY KEY (user_id, card_id),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
@@ -163,6 +167,14 @@ async function migrate(client: Client) {
   const codeColumns = await tableColumns(client, "email_codes");
   if (codeColumns.length > 0) {
     await addColumnIfMissing(client, "email_codes", "mail_sent", "INTEGER NOT NULL DEFAULT 0");
+  }
+
+  const alertColumns = await tableColumns(client, "price_alerts");
+  if (alertColumns.length > 0) {
+    await addColumnIfMissing(client, "price_alerts", "alert_target", "INTEGER NOT NULL DEFAULT 1");
+    await addColumnIfMissing(client, "price_alerts", "alert_drop", "INTEGER NOT NULL DEFAULT 0");
+    await addColumnIfMissing(client, "price_alerts", "alert_site_low", "INTEGER NOT NULL DEFAULT 0");
+    await addColumnIfMissing(client, "price_alerts", "min_seen_usd", "REAL");
   }
 }
 

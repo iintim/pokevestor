@@ -8,8 +8,8 @@ export default function MethodologyPage() {
       <NfaBanner />
       <p>
         PokeYield uses two ranking methods, V1 and V2, to predict which Pokemon cards look strongest to invest in. Free
-        accounts and logged-out visitors see V1. Active members get V2. The rankings are a research starting point, not
-        advice.
+        accounts and logged-out visitors see V1. Members, including complimentary members, get V2. The rankings are a
+        research starting point, not advice.
       </p>
 
       <h2>Where the numbers come from</h2>
@@ -34,7 +34,7 @@ export default function MethodologyPage() {
 
       <h2>V2</h2>
       <p>
-        Active members get V2. It starts from the V1 score, then adjusts the ranking for qualities that often matter to
+        Members get V2. It starts from the V1 score, then adjusts the ranking for qualities that often matter to
         collectors and investors:
       </p>
       <ul>
@@ -46,7 +46,7 @@ export default function MethodologyPage() {
 
       <h2>Filters</h2>
       <ul>
-        <li>Method: V1 for everyone, and V2 for active members</li>
+        <li>Method: V1 for everyone, and V2 for members</li>
         <li>Language: all cards, or English, Japanese, or Chinese</li>
         <li>Older cards were released before October 2013. Newer cards are from then on.</li>
         <li>Budget keeps cards under the price you pick</li>

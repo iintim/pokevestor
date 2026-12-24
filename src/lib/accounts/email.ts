@@ -83,8 +83,8 @@ export async function sendPriceAlertEmail(opts: {
   username: string;
   cardName: string;
   cardUrl: string;
-  targetLabel: string;
   currentLabel: string;
+  reasonLines: string[];
 }): Promise<void> {
   await sendMail({
     to: opts.to,
@@ -92,7 +92,8 @@ export async function sendPriceAlertEmail(opts: {
     text: [
       `Hi ${opts.username},`,
       "",
-      `The site price for ${opts.cardName} crossed your target of ${opts.targetLabel}.`,
+      `PokeYield has a price alert for ${opts.cardName}.`,
+      ...opts.reasonLines,
       `Current site price: ${opts.currentLabel}.`,
       "",
       opts.cardUrl,

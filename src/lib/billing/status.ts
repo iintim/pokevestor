@@ -11,12 +11,20 @@ export function parseComplimentaryMembership(raw: unknown): boolean {
   return raw === true || raw === 1 || raw === "1";
 }
 
-/** Active Stripe subscriptions and complimentary grants unlock the existing V2 ranking. */
+/** Active Stripe subscriptions and complimentary grants unlock member benefits. */
 export function membershipUnlocksV2(
   status: MembershipStatus | null | undefined,
   complimentary?: boolean | null,
 ): boolean {
   return Boolean(complimentary) || status === "active";
+}
+
+/** Same paid or complimentary membership that unlocks V2 also unlocks email alerts. */
+export function membershipUnlocksAlerts(
+  status: MembershipStatus | null | undefined,
+  complimentary?: boolean | null,
+): boolean {
+  return membershipUnlocksV2(status, complimentary);
 }
 
 export function mapStripeSubscriptionStatus(stripeStatus: string | null | undefined): MembershipStatus {

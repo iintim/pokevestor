@@ -139,7 +139,7 @@ export default async function CardPage({
                 )}
               </p>
               {ranking.v2Blocked ? (
-                <p className="mt-2 muted">V2 ranking is for active members. This card is showing the V1 rank.</p>
+                <p className="mt-2 muted">V2 ranking is for members. This card is showing the V1 rank.</p>
               ) : null}
             </div>
           )}

@@ -50,11 +50,14 @@ export function MembershipPanel({
         </span>
       </div>
       <p className="muted">
-        PokeYield membership is {MEMBERSHIP_PRICE_LABEL}. Active members get the V2 ranking. Free accounts keep the V1
-        ranking. Price alerts stay available on every logged-in account.
+        PokeYield membership is {MEMBERSHIP_PRICE_LABEL}. Members get the V2 ranking and email alerts for tracked
+        wishlist cards. Free accounts keep V1, plus a wishlist and a portfolio.
       </p>
       {complimentary ? (
-        <p className="muted mt-3">This account has a permanent complimentary membership. V2 stays unlocked with no payment and no end date.</p>
+        <p className="muted mt-3">
+          This account has a permanent complimentary membership. V2 and email alerts stay unlocked with no payment and no
+          end date.
+        </p>
       ) : null}
       {!complimentary && status === "past_due" ? (
         <p className="form-error mt-3">
@@ -67,7 +70,7 @@ export function MembershipPanel({
       {!complimentary && !emailVerified ? (
         <p className="muted mt-3">Verify the email on this account before subscribing.</p>
       ) : null}
-      {!complimentary && checkoutBlockedReason && !subscribeState?.error && !manageState?.error ? (
+      {!complimentary && canSubscribe && checkoutBlockedReason && !subscribeState?.error && !manageState?.error ? (
         <p className="form-error mt-3">{checkoutBlockedReason}</p>
       ) : null}
 

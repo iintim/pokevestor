@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   mapStripeSubscriptionStatus,
   membershipStatusLabel,
+  membershipUnlocksAlerts,
   membershipUnlocksV2,
   parseComplimentaryMembership,
   parseMembershipStatus,
@@ -29,6 +30,13 @@ describe("membership status", () => {
     assert.equal(membershipUnlocksV2("past_due", true), true);
     assert.equal(parseComplimentaryMembership(1), true);
     assert.equal(parseComplimentaryMembership(0), false);
+  });
+
+  it("unlocks email alerts for the same paid or complimentary members", () => {
+    assert.equal(membershipUnlocksAlerts("active"), true);
+    assert.equal(membershipUnlocksAlerts("none"), false);
+    assert.equal(membershipUnlocksAlerts("canceled"), false);
+    assert.equal(membershipUnlocksAlerts("canceled", true), true);
   });
 
   it("labels stored statuses for the dashboard", () => {
