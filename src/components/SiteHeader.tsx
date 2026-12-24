@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { AccountHeaderLinks } from "./AccountHeaderLinks";
 import { BrandLogo } from "./BrandLogo";
 import { CurrencySwitcher } from "./CurrencySwitcher";
 import type { CurrencyCode } from "@/lib/types";
@@ -39,6 +41,9 @@ export function SiteHeader({
               </Link>
             );
           })}
+          <Suspense fallback={null}>
+            <AccountHeaderLinks />
+          </Suspense>
         </nav>
         <div className="site-header__currency">
           <CurrencySwitcher currency={currency} />

@@ -1,0 +1,113 @@
+import Link from "next/link";
+import { removePortfolioAction, removeWishlistAction } from "@/app/actions/collections";
+import { usdToDisplay } from "@/lib/budget";
+import type { PortfolioItem, WishlistItem } from "@/lib/accounts/collections";
+import { cardHref, formatMoney, imageUrl, langBadge } from "@/lib/format";
+import type { CurrencyCode } from "@/lib/types";
+
+export function PortfolioList({
+  items,
+  currency,
+}: {
+  items: PortfolioItem[];
+  currency: CurrencyCode;
+}) {
+  if (items.length === 0) {
+    return (
+      <div className="empty-state">
+        <p>No cards in the portfolio yet. Search above or open a card page to add one you own.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="panel px-4 sm:px-5">
+      {items.map((item) => {
+        const unit = item.priceUsd != null ? usdToDisplay(item.priceUsd, currency) : null;
+        const total = unit != null ? unit * item.quantity : null;
+        const paid = item.paidUsd != null ? usdToDisplay(item.paidUsd, currency) : null;
+        return (
+          <div key={item.card.id} className="collection-row">
+            <Link href={cardHref(item.card.id)} className="collection-row__card">
+              <Thumb image={item.card.image} />
+              <span>
+                <span className="chip chip-muted">{langBadge(item.card.language)}</span>
+                <strong className="collection-row__name">{item.card.name}</strong>
+                <span className="muted">
+                  {item.card.setName} · {item.card.number}
+                </span>
+              </span>
+            </Link>
+            <div className="collection-row__meta">
+              <span>Qty {item.quantity}</span>
+              <span>Paid each {paid != null ? formatMoney(paid, currency) : "-"}</span>
+              <span className="price">{total != null ? formatMoney(total, currency) : "-"}</span>
+              <form action={removePortfolioAction}>
+                <input type="hidden" name="cardId" value={item.card.id} />
+                <button type="submit" className="btn btn-ghost">
+                  Remove
+                </button>
+              </form>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function WishlistList({
+  items,
+  currency,
+}: {
+  items: WishlistItem[];
+  currency: CurrencyCode;
+}) {
+  if (items.length === 0) {
+    return (
+      <div className="empty-state">
+        <p>No cards on the wishlist yet. Search above or open a card page to watch one.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="panel px-4 sm:px-5">
+      {items.map((item) => {
+        const price = item.priceUsd != null ? usdToDisplay(item.priceUsd, currency) : null;
+        return (
+          <div key={item.card.id} className="collection-row">
+            <Link href={cardHref(item.card.id)} className="collection-row__card">
+              <Thumb image={item.card.image} />
+              <span>
+                <span className="chip chip-muted">{langBadge(item.card.language)}</span>
+                <strong className="collection-row__name">{item.card.name}</strong>
+                <span className="muted">
+                  {item.card.setName} · {item.card.number}
+                </span>
+              </span>
+            </Link>
+            <div className="collection-row__meta">
+              <span className="price">{price != null ? formatMoney(price, currency) : "-"}</span>
+              <form action={removeWishlistAction}>
+                <input type="hidden" name="cardId" value={item.card.id} />
+                <button type="submit" className="btn btn-ghost">
+                  Remove
+                </button>
+              </form>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Thumb({ image }: { image: string | null }) {
+  const src = imageUrl(image, 240);
+  if (!src) return <span className="card-thumb" />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="" className="card-thumb" width={56} height={78} loading="lazy" />
+  );
+}

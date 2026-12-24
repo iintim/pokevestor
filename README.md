@@ -30,3 +30,14 @@ npm run start
 - Daily refresh of the free CardCorpus catalog and prices
 
 The live site is https://pokeyield.co.uk and deploys from `main` on Vercel. Vercel functions cannot keep a refreshed catalog in memory or on disk after a request ends, and the snapshot is too large for the 2 MB shared cache. The daily GitHub Action re-ingests the free feeds, commits the snapshot to `main`, and Vercel redeploys so the live as-of date moves. A long-lived `next start` process can still refresh in memory between deploys.
+
+## Accounts
+
+People can create an account with a username and password, then keep a portfolio and a wishlist. Signup does not use email.
+
+Local `next dev` stores accounts in `data/accounts.sqlite`. On Vercel that file would disappear, so production needs a free [Turso](https://turso.tech/) database.
+
+Set these on Vercel before accounts can work:
+
+- `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` for persistent account storage
+- `AUTH_SECRET` for signing sessions
