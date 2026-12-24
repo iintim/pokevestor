@@ -1,5 +1,8 @@
 export const SESSION_COOKIE = "py_session";
 export const SESSION_DAYS = 30;
+export const VERIFY_CODE_MINUTES = 15;
+export const VERIFY_MAX_ATTEMPTS = 8;
+export const VERIFY_RESEND_SECONDS = 60;
 
 export type AccountSetupGap = {
   name: string;
@@ -8,6 +11,10 @@ export type AccountSetupGap = {
 
 export function isHostedRuntime(): boolean {
   return Boolean(process.env.VERCEL);
+}
+
+export function mailConfigured(): boolean {
+  return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.EMAIL_FROM?.trim());
 }
 
 export function hostedDatabaseConfigured(): boolean {
@@ -29,7 +36,13 @@ export function accountSetupGaps(): AccountSetupGap[] {
   if (isHostedRuntime() && !authSecretConfigured()) {
     gaps.push({
       name: "AUTH_SECRET",
-      why: "Sessions are signed with this secret.",
+      why: "Sessions and verification codes are signed with this secret.",
+    });
+  }
+  if (isHostedRuntime() && !mailConfigured()) {
+    gaps.push({
+      name: "RESEND_API_KEY and EMAIL_FROM",
+      why: "Signup emails a verification code, and price alerts email a verified address.",
     });
   }
   return gaps;
@@ -39,5 +52,12 @@ export function accountsReady(): boolean {
   if (isHostedRuntime() && (!hostedDatabaseConfigured() || !authSecretConfigured())) {
     return false;
   }
+  return true;
+}
+
+/** Hosted signup stays closed until mail can actually send. Local signup can still reach the code screen. */
+export function signupReady(): boolean {
+  if (!accountsReady()) return false;
+  if (isHostedRuntime() && !mailConfigured()) return false;
   return true;
 }

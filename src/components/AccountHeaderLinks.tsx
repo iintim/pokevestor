@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { logoutAction } from "@/app/actions/auth";
 import { getCurrentUser } from "@/lib/accounts/session";
+import { accountIsUsable } from "@/lib/accounts/users";
 
 export async function AccountHeaderLinks() {
   const user = await getCurrentUser();
@@ -19,9 +20,15 @@ export async function AccountHeaderLinks() {
 
   return (
     <>
-      <Link href="/dashboard" className="site-header__link">
-        Dashboard
-      </Link>
+      {accountIsUsable(user) ? (
+        <Link href="/dashboard" className="site-header__link">
+          Dashboard
+        </Link>
+      ) : (
+        <Link href="/verify" className="site-header__link">
+          Verify email
+        </Link>
+      )}
       <form action={logoutAction}>
         <button type="submit" className="site-header__link site-header__logout">
           Log out

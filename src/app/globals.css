@@ -340,6 +340,54 @@ a:hover .brand-logo__yield {
   align-items: end;
 }
 
+.email-setup-notice a {
+  font-weight: 650;
+}
+
+.collection-row__alert {
+  grid-column: 1 / -1;
+}
+
+.price-alert {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.7rem;
+  align-items: end;
+}
+
+.price-alert__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: end;
+}
+
+.price-alert .form-ok,
+.price-alert .form-error {
+  flex-basis: 100%;
+}
+
+.price-alert label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.price-alert input {
+  width: 7.2rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(7, 11, 18, 0.55);
+  color: var(--text);
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+}
+
+.collection-row--wishlist .collection-row__meta {
+  align-items: flex-end;
+}
+
 .account-actions {
   display: grid;
   gap: 0.85rem;
@@ -491,6 +539,11 @@ a:hover .brand-logo__yield {
   }
 
   .collection-row__meta {
+    justify-content: flex-start;
+  }
+
+  .price-alert,
+  .price-alert__form {
     justify-content: flex-start;
   }
 }

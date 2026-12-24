@@ -12,14 +12,29 @@ import type { CurrencyCode } from "@/lib/types";
 export function CardAccountActions({
   cardId,
   signedIn,
+  needsVerify,
   currency,
 }: {
   cardId: string;
   signedIn: boolean;
+  needsVerify?: boolean;
   currency: CurrencyCode;
 }) {
   const [portfolioState, addPortfolio, portfolioPending] = useActionState(addPortfolioAction, undefined);
   const [wishlistState, addWishlist, wishlistPending] = useActionState(addWishlistAction, undefined);
+
+  if (needsVerify) {
+    return (
+      <div className="account-actions">
+        <p className="muted">Enter the verification code from your email before using this account.</p>
+        <div className="account-actions__row">
+          <Link href="/verify" className="btn btn-gold">
+            Enter code
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (!signedIn) {
     return (
