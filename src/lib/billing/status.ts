@@ -7,9 +7,16 @@ export function parseMembershipStatus(raw: string | null | undefined): Membershi
   return "none";
 }
 
-/** Only an active Stripe subscription unlocks the existing V2 ranking. */
-export function membershipUnlocksV2(status: MembershipStatus | null | undefined): boolean {
-  return status === "active";
+export function parseComplimentaryMembership(raw: unknown): boolean {
+  return raw === true || raw === 1 || raw === "1";
+}
+
+/** Active Stripe subscriptions and complimentary grants unlock the existing V2 ranking. */
+export function membershipUnlocksV2(
+  status: MembershipStatus | null | undefined,
+  complimentary?: boolean | null,
+): boolean {
+  return Boolean(complimentary) || status === "active";
 }
 
 export function mapStripeSubscriptionStatus(stripeStatus: string | null | undefined): MembershipStatus {
@@ -31,7 +38,8 @@ export function mapStripeSubscriptionStatus(stripeStatus: string | null | undefi
   }
 }
 
-export function membershipStatusLabel(status: MembershipStatus): string {
+export function membershipStatusLabel(status: MembershipStatus, complimentary?: boolean | null): string {
+  if (complimentary) return "Complimentary";
   switch (status) {
     case "active":
       return "Active";

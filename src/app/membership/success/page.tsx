@@ -26,7 +26,8 @@ export default async function MembershipSuccessPage({
 
   const membership = await getMembershipForUser(user.id);
   const status = membership?.status ?? "none";
-  const active = membershipUnlocksV2(status);
+  const complimentary = Boolean(membership?.complimentary);
+  const active = membershipUnlocksV2(status, complimentary);
 
   return (
     <section className="account-page" style={{ maxWidth: "40rem" }}>
@@ -43,6 +44,7 @@ export default async function MembershipSuccessPage({
       {syncError ? <p className="form-error mt-3">{syncError}</p> : null}
       <MembershipPanel
         status={status}
+        complimentary={complimentary}
         hasCustomer={Boolean(membership?.stripeCustomerId)}
         checkoutBlockedReason={stripeCheckoutBlockedReason()}
         emailVerified={user.emailVerified}

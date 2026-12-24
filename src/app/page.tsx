@@ -26,6 +26,7 @@ export default async function HomePage({
   const ranking = formulaForViewer(
     typeof sp.formula === "string" ? sp.formula : undefined,
     membership?.status,
+    membership?.complimentary,
   );
   const formula = ranking.formula;
   const horizon = parseHorizon(typeof sp.horizon === "string" ? sp.horizon : undefined);

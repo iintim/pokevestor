@@ -41,6 +41,8 @@ Accounts created before email signup can still log in. They are asked to add and
 
 Logged-in users can start a £2 a month Stripe membership. Active members get the existing V2 ranking. Free and logged-out visitors keep V1. Price alerts stay available to every logged-in user. Checkout uses Stripe-hosted Checkout in subscription mode. Members manage or cancel from the Stripe customer portal.
 
+A complimentary membership is stored on the account separately from Stripe. It has no payment and no end date. Stripe webhooks can still record a canceled subscription, and V2 stays unlocked while the complimentary flag is set.
+
 Stripe mode is chosen only by the environment variables. Sandbox keys and live keys both work. Do not hardcode keys or price IDs in the app.
 
 Set these for membership:

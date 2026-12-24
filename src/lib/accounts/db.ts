@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TEXT NOT NULL,
   stripe_customer_id TEXT,
   stripe_subscription_id TEXT,
-  subscription_status TEXT NOT NULL DEFAULT 'none'
+  subscription_status TEXT NOT NULL DEFAULT 'none',
+  complimentary_membership INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS email_codes (
@@ -137,7 +138,20 @@ async function migrate(client: Client) {
     await addColumnIfMissing(client, "users", "stripe_customer_id", "TEXT");
     await addColumnIfMissing(client, "users", "stripe_subscription_id", "TEXT");
     await addColumnIfMissing(client, "users", "subscription_status", "TEXT NOT NULL DEFAULT 'none'");
+    await addColumnIfMissing(client, "users", "complimentary_membership", "INTEGER NOT NULL DEFAULT 0");
   }
+
+  // Permanent test membership. Only this username is updated. Stripe ids are
+  // cleared on the first grant so a leftover sandbox customer cannot block a
+  // later checkout after live keys. Later migrates leave those ids alone.
+  await client.execute({
+    sql: `UPDATE users
+          SET complimentary_membership = 1,
+              stripe_customer_id = CASE WHEN IFNULL(complimentary_membership, 0) = 0 THEN NULL ELSE stripe_customer_id END,
+              stripe_subscription_id = CASE WHEN IFNULL(complimentary_membership, 0) = 0 THEN NULL ELSE stripe_subscription_id END
+          WHERE username = ? COLLATE NOCASE`,
+    args: ["pokeyield_test"],
+  });
 
   await client.execute(
     "CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users(email) WHERE email IS NOT NULL AND email != ''",

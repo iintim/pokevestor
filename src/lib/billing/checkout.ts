@@ -6,7 +6,7 @@ import {
   getMembershipForUser,
   saveStripeCustomerId,
 } from "./membership";
-import { mapStripeSubscriptionStatus } from "./status";
+import { mapStripeSubscriptionStatus, membershipUnlocksV2 } from "./status";
 import { getStripe } from "./stripe";
 
 function customerIdOf(value: string | Stripe.Customer | Stripe.DeletedCustomer | null | undefined): string | null {
@@ -48,7 +48,7 @@ export async function createMembershipCheckoutSession(opts: {
   if (!stripe) return { error: "Stripe checkout is not configured on this host yet." };
 
   const membership = await getMembershipForUser(opts.userId);
-  if (membership?.status === "active") {
+  if (membershipUnlocksV2(membership?.status, membership?.complimentary)) {
     return { error: "This account already has an active membership." };
   }
 

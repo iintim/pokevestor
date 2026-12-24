@@ -1,5 +1,6 @@
 import { accountsStorageReady, getAccountsDb } from "../accounts/db";
 import {
+  parseComplimentaryMembership,
   parseMembershipStatus,
   type MembershipStatus,
 } from "./status";
@@ -9,6 +10,7 @@ export type UserMembership = {
   stripeCustomerId: string | null;
   stripeSubscriptionId: string | null;
   status: MembershipStatus;
+  complimentary: boolean;
 };
 
 type MembershipRow = {
@@ -16,6 +18,7 @@ type MembershipRow = {
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   subscription_status: string | null;
+  complimentary_membership: number | null;
 };
 
 function mapRow(row: MembershipRow): UserMembership {
@@ -24,11 +27,12 @@ function mapRow(row: MembershipRow): UserMembership {
     stripeCustomerId: row.stripe_customer_id?.trim() ? row.stripe_customer_id.trim() : null,
     stripeSubscriptionId: row.stripe_subscription_id?.trim() ? row.stripe_subscription_id.trim() : null,
     status: parseMembershipStatus(row.subscription_status),
+    complimentary: parseComplimentaryMembership(row.complimentary_membership),
   };
 }
 
 const MEMBERSHIP_SELECT =
-  "SELECT id, stripe_customer_id, stripe_subscription_id, subscription_status FROM users";
+  "SELECT id, stripe_customer_id, stripe_subscription_id, subscription_status, complimentary_membership FROM users";
 
 export async function getMembershipForUser(userId: string): Promise<UserMembership | null> {
   if (!accountsStorageReady()) return null;
@@ -112,5 +116,6 @@ export async function applyMembershipUpdate(input: {
     stripeCustomerId: nextCustomer,
     stripeSubscriptionId: nextSubscription,
     status: nextStatus,
+    complimentary: current.complimentary,
   };
 }

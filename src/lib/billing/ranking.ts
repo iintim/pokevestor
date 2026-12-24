@@ -11,7 +11,7 @@ export function parseRequestedFormula(raw: string | undefined, isMember: boolean
   return defaultFormulaForMembership(isMember);
 }
 
-/** Free and logged-out visitors keep V1. Active members may use the existing V2 list. */
+/** Free and logged-out visitors keep V1. Active and complimentary members may use the existing V2 list. */
 export function resolveFormula(requested: Formula, isMember: boolean): Formula {
   if (requested === "v2" && !isMember) return "v1";
   return requested;
@@ -20,8 +20,9 @@ export function resolveFormula(requested: Formula, isMember: boolean): Formula {
 export function formulaForViewer(
   raw: string | undefined,
   status: MembershipStatus | null | undefined,
+  complimentary?: boolean | null,
 ): { formula: Formula; requested: Formula; isMember: boolean; v2Blocked: boolean } {
-  const isMember = membershipUnlocksV2(status);
+  const isMember = membershipUnlocksV2(status, complimentary);
   const requested = parseRequestedFormula(raw, isMember);
   const formula = resolveFormula(requested, isMember);
   return {

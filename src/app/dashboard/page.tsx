@@ -45,6 +45,7 @@ export default async function DashboardPage() {
 
       <MembershipPanel
         status={membership?.status ?? "none"}
+        complimentary={Boolean(membership?.complimentary)}
         hasCustomer={Boolean(membership?.stripeCustomerId)}
         checkoutBlockedReason={stripeCheckoutBlockedReason()}
         emailVerified={user.emailVerified}
