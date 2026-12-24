@@ -31,7 +31,7 @@ describe("stripe config", () => {
     assert.equal(stripePriceId(), "price_from_env");
   });
 
-  it("keeps checkout on sandbox keys and refuses live mode", () => {
+  it("accepts sandbox or live secret keys from the environment", () => {
     delete process.env.STRIPE_SECRET_KEY;
     assert.equal(stripeCheckoutReady(), false);
     assert.match(stripeCheckoutBlockedReason() ?? "", /not configured/);
@@ -43,7 +43,17 @@ describe("stripe config", () => {
 
     process.env.STRIPE_SECRET_KEY = "sk_live_example";
     assert.equal(stripeKeyMode(process.env.STRIPE_SECRET_KEY), "live");
+    assert.equal(stripeCheckoutReady(), true);
+    assert.equal(stripeCheckoutBlockedReason(), null);
+
+    process.env.STRIPE_SECRET_KEY = "rk_live_example";
+    assert.equal(stripeKeyMode(process.env.STRIPE_SECRET_KEY), "live");
+    assert.equal(stripeCheckoutReady(), true);
+    assert.equal(stripeCheckoutBlockedReason(), null);
+
+    process.env.STRIPE_SECRET_KEY = "not_a_stripe_key";
+    assert.equal(stripeKeyMode(process.env.STRIPE_SECRET_KEY), "unknown");
     assert.equal(stripeCheckoutReady(), false);
-    assert.match(stripeCheckoutBlockedReason() ?? "", /Live Stripe payments are not enabled/);
+    assert.match(stripeCheckoutBlockedReason() ?? "", /secret key/);
   });
 });
