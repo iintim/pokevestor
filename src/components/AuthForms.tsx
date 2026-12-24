@@ -11,6 +11,7 @@ import {
   verifyAction,
   type AuthFormState,
 } from "@/app/actions/auth";
+import { PasswordField } from "@/components/PasswordField";
 
 function FormError({ state }: { state: AuthFormState }) {
   if (state?.error) return <p className="form-error" role="alert">{state.error}</p>;
@@ -38,21 +39,22 @@ export function SignupForm({ disabled }: { disabled?: boolean }) {
         Email
         <input name="email" type="email" autoComplete="email" required defaultValue={state?.email} disabled={disabled} />
       </label>
-      <label>
-        Password
-        <input name="password" type="password" autoComplete="new-password" required minLength={8} disabled={disabled} />
-      </label>
-      <label>
-        Repeat password
-        <input
-          name="passwordRepeat"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={8}
-          disabled={disabled}
-        />
-      </label>
+      <PasswordField
+        label="Password"
+        name="password"
+        autoComplete="new-password"
+        required
+        minLength={8}
+        disabled={disabled}
+      />
+      <PasswordField
+        label="Repeat password"
+        name="passwordRepeat"
+        autoComplete="new-password"
+        required
+        minLength={8}
+        disabled={disabled}
+      />
       <FormError state={state} />
       <button className="btn btn-gold" type="submit" disabled={disabled || pending}>
         {pending ? "Creating account..." : "Create account"}
@@ -70,10 +72,13 @@ export function LoginForm({ nextPath, disabled }: { nextPath?: string; disabled?
         Username or email
         <input name="username" autoComplete="username" required disabled={disabled} />
       </label>
-      <label>
-        Password
-        <input name="password" type="password" autoComplete="current-password" required disabled={disabled} />
-      </label>
+      <PasswordField
+        label="Password"
+        name="password"
+        autoComplete="current-password"
+        required
+        disabled={disabled}
+      />
       <FormError state={state} />
       <button className="btn btn-gold" type="submit" disabled={disabled || pending}>
         {pending ? "Logging in..." : "Log in"}
@@ -151,21 +156,22 @@ export function ResetPasswordForm({ disabled }: { disabled?: boolean }) {
           disabled={disabled}
         />
       </label>
-      <label>
-        New password
-        <input name="password" type="password" autoComplete="new-password" required minLength={8} disabled={disabled} />
-      </label>
-      <label>
-        Repeat new password
-        <input
-          name="passwordRepeat"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={8}
-          disabled={disabled}
-        />
-      </label>
+      <PasswordField
+        label="New password"
+        name="password"
+        autoComplete="new-password"
+        required
+        minLength={8}
+        disabled={disabled}
+      />
+      <PasswordField
+        label="Repeat new password"
+        name="passwordRepeat"
+        autoComplete="new-password"
+        required
+        minLength={8}
+        disabled={disabled}
+      />
       <FormError state={state} />
       <button className="btn btn-gold" type="submit" disabled={disabled || pending}>
         {pending ? "Saving..." : "Set new password"}
