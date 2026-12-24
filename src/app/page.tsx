@@ -80,7 +80,7 @@ export default async function HomePage({
             or browse the daily investment picks.
           </p>
           <p className="mt-3 text-[var(--text-muted)]">
-            You can filter by language, older or newer cards, and budget. Prices refresh about once a day. This is not
+            You can filter by language, older or newer cards, and budget. Prices refresh daily. This is not
             financial advice.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
