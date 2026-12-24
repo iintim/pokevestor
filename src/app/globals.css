@@ -335,6 +335,47 @@ a:hover .brand-logo__yield {
   font: inherit;
 }
 
+.password-field {
+  position: relative;
+  display: block;
+}
+
+.account-form .password-field input {
+  width: 100%;
+  padding-right: 2.7rem;
+}
+
+.password-field__toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.4rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.password-field__toggle:hover {
+  color: var(--text);
+}
+
+.password-field__toggle:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+.account-form .password-field__toggle:disabled {
+  transform: translateY(-50%);
+}
+
 .account-form--inline {
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   align-items: end;
