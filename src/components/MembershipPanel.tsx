@@ -20,11 +20,13 @@ function FormError({ state }: { state: MembershipFormState }) {
 
 export function MembershipPanel({
   status,
+  complimentary = false,
   hasCustomer,
   checkoutBlockedReason,
   emailVerified,
 }: {
   status: MembershipStatus;
+  complimentary?: boolean;
   hasCustomer: boolean;
   checkoutBlockedReason: string | null;
   emailVerified: boolean;
@@ -34,33 +36,38 @@ export function MembershipPanel({
     undefined,
   );
   const [manageState, manageAction, managePending] = useActionState(manageMembershipAction, undefined);
-  const canManage = hasCustomer && (status === "active" || status === "past_due" || status === "canceled");
-  const canSubscribe = status !== "active";
+  const member = complimentary || status === "active";
+  const canManage =
+    !complimentary && hasCustomer && (status === "active" || status === "past_due" || status === "canceled");
+  const canSubscribe = !member;
 
   return (
     <section className="panel membership-panel mt-6 p-5">
       <div className="section-head">
         <h2>Membership</h2>
-        <span className={`chip ${status === "active" ? "chip-gold" : "chip-muted"}`}>
-          {membershipStatusLabel(status)}
+        <span className={`chip ${member ? "chip-gold" : "chip-muted"}`}>
+          {membershipStatusLabel(status, complimentary)}
         </span>
       </div>
       <p className="muted">
         PokeYield membership is {MEMBERSHIP_PRICE_LABEL}. Active members get the V2 ranking. Free accounts keep the V1
         ranking. Price alerts stay available on every logged-in account.
       </p>
-      {status === "past_due" ? (
+      {complimentary ? (
+        <p className="muted mt-3">This account has a permanent complimentary membership. V2 stays unlocked with no payment and no end date.</p>
+      ) : null}
+      {!complimentary && status === "past_due" ? (
         <p className="form-error mt-3">
           The last membership payment did not go through. Update the card in the billing portal to restore V2.
         </p>
       ) : null}
-      {status === "canceled" ? (
+      {!complimentary && status === "canceled" ? (
         <p className="muted mt-3">This membership is canceled. Subscribe again to unlock V2.</p>
       ) : null}
-      {!emailVerified ? (
+      {!complimentary && !emailVerified ? (
         <p className="muted mt-3">Verify the email on this account before subscribing.</p>
       ) : null}
-      {checkoutBlockedReason && !subscribeState?.error && !manageState?.error ? (
+      {!complimentary && checkoutBlockedReason && !subscribeState?.error && !manageState?.error ? (
         <p className="form-error mt-3">{checkoutBlockedReason}</p>
       ) : null}
 

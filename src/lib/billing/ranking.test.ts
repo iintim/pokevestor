@@ -27,4 +27,15 @@ describe("ranking gate", () => {
     assert.equal(formulaForViewer("v1", "active").formula, "v1");
     assert.equal(formulaForViewer("v2", "active").formula, "v2");
   });
+
+  it("keeps V2 unlocked for a complimentary member after Stripe cancels", () => {
+    assert.deepEqual(formulaForViewer(undefined, "canceled", true), {
+      formula: "v2",
+      requested: "v2",
+      isMember: true,
+      v2Blocked: false,
+    });
+    assert.equal(formulaForViewer("v2", "canceled", true).formula, "v2");
+    assert.equal(formulaForViewer("v1", "none", true).formula, "v1");
+  });
 });

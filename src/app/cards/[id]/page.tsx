@@ -36,6 +36,7 @@ export default async function CardPage({
   const ranking = formulaForViewer(
     typeof sp.formula === "string" ? sp.formula : undefined,
     membership?.status,
+    membership?.complimentary,
   );
   const formula = ranking.formula;
   const price = getPrice(card.id);

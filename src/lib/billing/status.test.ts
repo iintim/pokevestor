@@ -4,6 +4,7 @@ import {
   mapStripeSubscriptionStatus,
   membershipStatusLabel,
   membershipUnlocksV2,
+  parseComplimentaryMembership,
   parseMembershipStatus,
 } from "./status";
 
@@ -18,11 +19,16 @@ describe("membership status", () => {
     assert.equal(mapStripeSubscriptionStatus("incomplete"), "none");
   });
 
-  it("unlocks V2 only for an active membership", () => {
+  it("unlocks V2 for an active membership or a complimentary grant", () => {
     assert.equal(membershipUnlocksV2("active"), true);
     assert.equal(membershipUnlocksV2("past_due"), false);
     assert.equal(membershipUnlocksV2("canceled"), false);
     assert.equal(membershipUnlocksV2("none"), false);
+    assert.equal(membershipUnlocksV2("canceled", true), true);
+    assert.equal(membershipUnlocksV2("none", true), true);
+    assert.equal(membershipUnlocksV2("past_due", true), true);
+    assert.equal(parseComplimentaryMembership(1), true);
+    assert.equal(parseComplimentaryMembership(0), false);
   });
 
   it("labels stored statuses for the dashboard", () => {
@@ -32,5 +38,6 @@ describe("membership status", () => {
     assert.equal(membershipStatusLabel("active"), "Active");
     assert.equal(membershipStatusLabel("past_due"), "Past due");
     assert.equal(membershipStatusLabel("canceled"), "Canceled");
+    assert.equal(membershipStatusLabel("canceled", true), "Complimentary");
   });
 });
