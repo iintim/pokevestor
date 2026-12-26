@@ -3,6 +3,10 @@
     {
       "path": "/api/alerts/check",
       "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/marketing/send",
+      "schedule": "0 9 * * 1"
     }
   ]
 }

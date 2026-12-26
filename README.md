@@ -37,7 +37,7 @@ People can create an account with a username, email, and password, then keep a p
 
 A verified account can reset a forgotten password from the login page. PokeYield emails a reset code to the verified address. The request does not say whether an unknown email exists. Accounts with no verified email cannot reset by email until they add and verify one.
 
-When someone is logged in, the Account control opens a menu with Dashboard, Change password, Change username, Manage email alerts, and Log out. Changing the password emails a 6-digit code to the verified address, then asks for the code, a new password of 8 to 200 characters, and a matching repeat. Changing the username keeps the existing rule: 3 to 32 letters, numbers, or underscores, and the name must not already be taken. Members can review the email alerts set on wishlist cards, change the alert type or target price, or remove an alert. Free and logged-out visitors who open Manage email alerts are told that membership is required.
+When someone is logged in, the Account control opens a menu with Dashboard, Change password, Change username, Manage email alerts, Marketing preferences, and Log out. Changing the password emails a 6-digit code to the verified address, then asks for the code, a new password of 8 to 200 characters, and a matching repeat. Changing the username keeps the existing rule: 3 to 32 letters, numbers, or underscores, and the name must not already be taken. Members can review the email alerts set on wishlist cards, change the alert type or target price, or remove an alert. Free and logged-out visitors who open Manage email alerts are told that membership is required.
 
 Accounts created before email signup can still log in. They are asked to add and verify an email. Free logged-in accounts can use a wishlist and a portfolio. Members, including complimentary members, can set email alerts on wishlist cards and choose the alert types: a target price, a price drop, or a new site low since the alert was set. A true all-time low is not offered, because PokeYield stores the current daily snapshot rather than a complete all-time series. A verified email is required before a member receives those alerts.
 
@@ -82,3 +82,13 @@ Set these on Vercel before accounts can work:
 - `STRIPE_WEBHOOK_SECRET` once the Stripe webhook is added for that same mode. The site still builds without it.
 
 A Vercel cron checks price alerts daily at 08:00 UTC, after the catalog refresh and Vercel redeploy. Opening the dashboard or wishlist also checks that account's alerts.
+
+## Marketing emails
+
+Signup includes a tickbox, ticked by default, for PokeYield marketing emails. The same tickbox sits at the bottom of every page. A logged-out visitor who ticks it is asked for an email. A logged-in user who ticks it turns the preference on for that account. Marketing preferences in the Account menu can turn the emails on or off.
+
+Weekly emails go only to people who opted in. They cover the latest price snapshot, a short news note from that snapshot, the strongest cards on the current V1 months ranking, and top performers for the week and the month. Week moves come from CardCorpus daily price history. Month moves use the site `change30d` prices. Each marketing email keeps the existing not-financial-advice wording and includes an unsubscribe link.
+
+Occasional membership emails describe the £2 a month membership, what it includes, and the free vs paid comparison. They go only to opted-in people who are not already members, and no more often than every 28 days.
+
+A Vercel cron runs `/api/marketing/send` on Mondays at 09:00 UTC. Set `MARKETING_MAIL_DISABLED=1` to build the recipient list without sending. Do not send real marketing email while testing.

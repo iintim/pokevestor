@@ -162,6 +162,7 @@ export async function createAccount(input: {
   username: string;
   email: string;
   password: string;
+  marketingOptIn?: boolean;
 }): Promise<{ user: AccountUser; mailSent: boolean; mailError?: string } | { error: string }> {
   const username = normalizeUsername(input.username);
   const email = normalizeEmail(input.email);
@@ -193,9 +194,16 @@ export async function createAccount(input: {
     verificationRequired: true,
   };
   await db.execute({
-    sql: `INSERT INTO users (id, username, email, password_hash, email_verified, verification_required, created_at)
-          VALUES (?, ?, ?, ?, 0, 1, ?)`,
-    args: [user.id, username, email, await hashPassword(input.password), new Date().toISOString()],
+    sql: `INSERT INTO users (id, username, email, password_hash, email_verified, verification_required, created_at, marketing_opt_in)
+          VALUES (?, ?, ?, ?, 0, 1, ?, ?)`,
+    args: [
+      user.id,
+      username,
+      email,
+      await hashPassword(input.password),
+      new Date().toISOString(),
+      input.marketingOptIn ? 1 : 0,
+    ],
   });
 
   const mail = await issueAndSendCode(user);

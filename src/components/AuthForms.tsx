@@ -15,6 +15,7 @@ import {
   type AuthFormState,
 } from "@/app/actions/auth";
 import { PasswordField } from "@/components/PasswordField";
+import { MARKETING_OPT_IN_LABEL } from "@/lib/marketing/site";
 
 function FormError({ state }: { state: AuthFormState }) {
   if (state?.error) return <p className="form-error" role="alert">{state.error}</p>;
@@ -58,6 +59,15 @@ export function SignupForm({ disabled }: { disabled?: boolean }) {
         minLength={8}
         disabled={disabled}
       />
+      <label className="marketing-check">
+        <input
+          type="checkbox"
+          name="marketingOptIn"
+          defaultChecked={state?.marketingOptIn ?? true}
+          disabled={disabled}
+        />
+        <span>{MARKETING_OPT_IN_LABEL}</span>
+      </label>
       <FormError state={state} />
       <button className="btn btn-gold" type="submit" disabled={disabled || pending}>
         {pending ? "Creating account..." : "Create account"}

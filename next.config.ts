@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Dynamic currency cookie + search filters; keep classic request rendering.
   cacheComponents: false,
+  allowedDevOrigins: ["127.0.0.1"],
   images: {
     remotePatterns: [
       {

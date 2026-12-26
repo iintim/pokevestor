@@ -20,7 +20,7 @@ export default async function SignupPage() {
       <h1 className="mt-2 text-3xl font-bold">Create a PokeYield account</h1>
       <p className="muted mt-2">
         Enter a username, email, and password, then repeat the password. We email a verification code, and the account
-        stays unused until that code is entered.
+        stays unused until that code is entered. The marketing email tickbox is on unless you turn it off.
       </p>
       <div className="mt-5">
         <AccountSetupNotice />

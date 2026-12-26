@@ -91,6 +91,14 @@ export function AccountMenu() {
           >
             Manage email alerts
           </Link>
+          <Link
+            href="/account/marketing"
+            className="account-menu__item"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+          >
+            Marketing preferences
+          </Link>
           <form action={logoutAction}>
             <button type="submit" className="account-menu__item account-menu__logout" role="menuitem">
               Log out

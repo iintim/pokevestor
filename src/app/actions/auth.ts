@@ -32,6 +32,7 @@ export type AuthFormState = {
   username?: string;
   email?: string;
   login?: string;
+  marketingOptIn?: boolean;
 } | undefined;
 
 function setupError(): string | null {
@@ -74,15 +75,17 @@ export async function signupAction(_prev: AuthFormState, formData: FormData): Pr
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
   const repeat = String(formData.get("passwordRepeat") ?? "");
+  const marketingOptIn = formData.get("marketingOptIn") === "on";
   const matchError = validatePasswordMatch(password, repeat);
-  if (matchError) return { error: matchError, username, email };
+  if (matchError) return { error: matchError, username, email, marketingOptIn };
 
   const result = await createAccount({
     username,
     email,
     password,
+    marketingOptIn,
   });
-  if ("error" in result) return { error: result.error, username, email };
+  if ("error" in result) return { error: result.error, username, email, marketingOptIn };
 
   await createSession(result.user.id);
   redirect(verifyPath(result.mailSent));

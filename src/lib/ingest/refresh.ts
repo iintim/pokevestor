@@ -248,6 +248,7 @@ async function fetchPrices(
             tcgplayerUsd: tcg,
             cardmarketEur: cm,
             change30d: pickChange(quote),
+            change7d: null,
             sources,
           };
           expandedCards.push({ ...base, id, variant });
