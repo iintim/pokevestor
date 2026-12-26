@@ -13,6 +13,7 @@ export function SiteFooter() {
           (CC BY 4.0). Currency rates from Frankfurter and the European Central Bank. Built by Tim Tran.
         </p>
         <p className="site-footer__links">
+          <Link href="/membership">Membership</Link>
           <Link href="/methodology">How it works</Link>
           <Link href="/about">About</Link>
         </p>

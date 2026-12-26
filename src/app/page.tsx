@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { FilterBar } from "@/components/FilterBar";
-import { MembershipBenefits } from "@/components/MembershipBenefits";
+import { MembershipLockNotice } from "@/components/MembershipLockNotice";
 import { NfaBanner } from "@/components/NfaBanner";
 import { PickCard } from "@/components/PickCard";
-import { SearchForm } from "@/components/SearchForm";
 import { maxPriceToUsd, usdToDisplay } from "@/lib/budget";
 import { getMappedCard, matchesEra, matchesLang } from "@/lib/data/cards";
 import { getPrice, readMeta, readRanks } from "@/lib/data/store";
@@ -90,19 +89,15 @@ export default async function HomePage({
             <Link href="/search" className="btn btn-ghost">
               Search cards
             </Link>
-          </div>
-          <div className="mt-6 max-w-xl">
-            <SearchForm q="" lang="all" era="all" maxPrice={null} currency={currency} />
+            <Link href="/membership" className="btn btn-ghost">
+              Membership
+            </Link>
           </div>
         </div>
       </section>
 
       <div className="anim-rise-delay mt-5">
         <NfaBanner />
-      </div>
-
-      <div className="anim-rise-delay">
-        <MembershipBenefits signedIn={Boolean(user && accountIsUsable(user))} isMember={ranking.isMember} />
       </div>
 
       <section id="top-picks" className="mt-10">
@@ -130,13 +125,10 @@ export default async function HomePage({
           />
         </div>
         {ranking.v2Blocked ? (
-          <p className="muted mt-3">
-            V2 ranking is for members. This list is using V1.{" "}
-            <Link href={user ? "/dashboard" : "/login?next=/dashboard"} className="text-[var(--teal)] underline">
-              {user ? "Subscribe from the dashboard" : "Log in to subscribe"}
-            </Link>
-            .
-          </p>
+          <div className="mt-3">
+            <MembershipLockNotice feature="V2 ranking" signedIn={Boolean(user && accountIsUsable(user))} />
+            <p className="muted mt-2">This list is using V1.</p>
+          </div>
         ) : ranking.isMember ? (
           <p className="muted mt-3">Membership unlocks the V2 ranking. V1 stays available.</p>
         ) : (

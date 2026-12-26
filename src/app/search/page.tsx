@@ -1,7 +1,6 @@
 import { FilterBar } from "@/components/FilterBar";
 import { NfaBanner } from "@/components/NfaBanner";
 import { PickCard } from "@/components/PickCard";
-import { SearchForm } from "@/components/SearchForm";
 import { maxPriceToUsd, usdToDisplay } from "@/lib/budget";
 import { searchCards } from "@/lib/data/cards";
 import { getPrice, readMeta } from "@/lib/data/store";
@@ -45,10 +44,6 @@ export default async function SearchPage({
       </section>
 
       <div className="mt-6">
-        <SearchForm q={q} lang={lang} era={era} maxPrice={maxPrice} currency={currency} />
-      </div>
-
-      <div className="mt-5">
         <FilterBar
           basePath="/search"
           currency={currency}

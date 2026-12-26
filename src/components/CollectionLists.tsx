@@ -119,13 +119,16 @@ export function WishlistList({
                   hasAlert={item.hasAlert}
                 />
               ) : alertsNeedMembership ? (
-                <span className="muted">
-                  Price alerts are for members.{" "}
-                  <Link href="/dashboard" className="text-[var(--teal)] underline">
-                    Subscribe from the dashboard
-                  </Link>
-                  . Free accounts can keep this wishlist.
-                </span>
+                <PriceAlertForm
+                  cardId={item.card.id}
+                  currency={currency}
+                  currentTarget={target}
+                  alertDrop={item.alertDrop}
+                  alertSiteLow={item.alertSiteLow}
+                  hasAlert={item.hasAlert}
+                  locked
+                  signedIn
+                />
               ) : !emailVerified ? (
                 <span className="muted">Verify an email to set a price alert.</span>
               ) : (
