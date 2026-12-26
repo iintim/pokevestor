@@ -67,12 +67,14 @@ export function WishlistList({
   canSetAlerts,
   alertsNeedMembership = false,
   emailVerified = true,
+  hideCardRemove = false,
 }: {
   items: WishlistItem[];
   currency: CurrencyCode;
   canSetAlerts: boolean;
   alertsNeedMembership?: boolean;
   emailVerified?: boolean;
+  hideCardRemove?: boolean;
 }) {
   if (items.length === 0) {
     return (
@@ -101,12 +103,14 @@ export function WishlistList({
             </Link>
             <div className="collection-row__meta">
               <span className="price">{price != null ? formatMoney(price, currency) : "-"}</span>
-              <form action={removeWishlistAction}>
-                <input type="hidden" name="cardId" value={item.card.id} />
-                <button type="submit" className="btn btn-ghost">
-                  Remove
-                </button>
-              </form>
+              {hideCardRemove ? null : (
+                <form action={removeWishlistAction}>
+                  <input type="hidden" name="cardId" value={item.card.id} />
+                  <button type="submit" className="btn btn-ghost">
+                    Remove
+                  </button>
+                </form>
+              )}
             </div>
             <div className="collection-row__alert">
               {canSetAlerts ? (

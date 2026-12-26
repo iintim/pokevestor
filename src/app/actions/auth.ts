@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { accountSetupGaps, accountsReady, signupReady } from "@/lib/accounts/config";
 import { accountsStorageReady } from "@/lib/accounts/db";
@@ -7,14 +8,23 @@ import { clearSession, createSession, getCurrentUser } from "@/lib/accounts/sess
 import {
   accountIsUsable,
   authenticate,
+  changePasswordWithCode,
+  changeUsername,
   createAccount,
+  requestPasswordChange,
   requestPasswordReset,
   resetPasswordWithCode,
   resendVerificationCode,
   setAccountEmail,
   verifyEmailCode,
 } from "@/lib/accounts/users";
-import { validateCode, validatePassword, validatePasswordMatch } from "@/lib/accounts/validate";
+import {
+  normalizeUsername,
+  validateCode,
+  validatePassword,
+  validatePasswordMatch,
+  validateUsername,
+} from "@/lib/accounts/validate";
 
 export type AuthFormState = {
   error?: string;
@@ -169,6 +179,66 @@ export async function resetPasswordAction(_prev: AuthFormState, formData: FormDa
   });
   if ("error" in result) return { error: result.error };
   redirect("/login?reset=1");
+}
+
+export async function requestPasswordChangeAction(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  void formData;
+  const blocked = setupError();
+  if (blocked) return { error: blocked };
+
+  const user = await getCurrentUser();
+  if (!user) return { error: "Log in before changing the password." };
+  if (!accountIsUsable(user)) return { error: "Verify the email on this account before changing the password." };
+
+  const result = await requestPasswordChange(user.id);
+  revalidatePath("/account/password");
+  if ("error" in result) return { error: result.error };
+  return { message: `A code was sent to ${user.email}. Check your email, then set a new password.` };
+}
+
+export async function changePasswordAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const blocked = setupError();
+  if (blocked) return { error: blocked };
+
+  const user = await getCurrentUser();
+  if (!user) return { error: "Log in before changing the password." };
+  if (!accountIsUsable(user)) return { error: "Verify the email on this account before changing the password." };
+
+  const password = String(formData.get("password") ?? "");
+  const repeat = String(formData.get("passwordRepeat") ?? "");
+  const passwordError = validatePassword(password);
+  if (passwordError) return { error: passwordError };
+  const matchError = validatePasswordMatch(password, repeat);
+  if (matchError) return { error: matchError };
+
+  const code = String(formData.get("code") ?? "");
+  const codeError = validateCode(code);
+  if (codeError) return { error: codeError };
+
+  const result = await changePasswordWithCode({ userId: user.id, code, password });
+  if ("error" in result) return { error: result.error };
+  redirect("/dashboard?password=changed");
+}
+
+export async function changeUsernameAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const blocked = setupError();
+  if (blocked) return { error: blocked };
+
+  const user = await getCurrentUser();
+  if (!user) return { error: "Log in before changing the username." };
+  if (!accountIsUsable(user)) return { error: "Verify the email on this account before changing the username." };
+
+  const username = normalizeUsername(String(formData.get("username") ?? ""));
+  const usernameError = validateUsername(username);
+  if (usernameError) return { error: usernameError, username };
+
+  const result = await changeUsername(user.id, username);
+  if ("error" in result) return { error: result.error, username };
+  revalidatePath("/", "layout");
+  redirect("/dashboard?username=changed");
 }
 
 export async function logoutAction(): Promise<void> {

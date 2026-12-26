@@ -29,6 +29,7 @@ function refreshAccountPages() {
   revalidatePath("/dashboard");
   revalidatePath("/portfolio");
   revalidatePath("/wishlist");
+  revalidatePath("/account/alerts");
 }
 
 export async function addPortfolioAction(

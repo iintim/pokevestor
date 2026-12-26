@@ -8,7 +8,7 @@ import {
   verifyPassword,
 } from "./crypto";
 import { VERIFY_CODE_MINUTES, VERIFY_MAX_ATTEMPTS, VERIFY_RESEND_SECONDS } from "./config";
-import { sendPasswordResetEmail, sendVerificationEmail } from "./email";
+import { sendPasswordChangeEmail, sendPasswordResetEmail, sendVerificationEmail } from "./email";
 import {
   normalizeEmail,
   normalizeUsername,
@@ -387,4 +387,130 @@ export async function resetPasswordWithCode(opts: {
   await db.execute({ sql: "DELETE FROM password_resets WHERE user_id = ?", args: [user.id] });
   await db.execute({ sql: "DELETE FROM sessions WHERE user_id = ?", args: [user.id] });
   return { ok: true };
+}
+
+export async function lastPasswordChangeMailSent(userId: string): Promise<boolean | null> {
+  const db = await getAccountsDb();
+  const result = await db.execute({
+    sql: "SELECT mail_sent FROM password_changes WHERE user_id = ?",
+    args: [userId],
+  });
+  const row = result.rows[0] as unknown as { mail_sent: number } | undefined;
+  if (!row) return null;
+  return Boolean(row.mail_sent);
+}
+
+export async function requestPasswordChange(
+  userId: string,
+): Promise<{ sent: true } | { error: string; mailFailed?: boolean }> {
+  const user = await findUserById(userId);
+  if (!user) return { error: "Log in to change the password." };
+  if (!user.email || !user.emailVerified) {
+    return { error: "Add and verify an email on this account before changing the password." };
+  }
+
+  const db = await getAccountsDb();
+  const existing = await db.execute({
+    sql: "SELECT sent_at FROM password_changes WHERE user_id = ?",
+    args: [user.id],
+  });
+  const sentAt = (existing.rows[0] as unknown as { sent_at: string } | undefined)?.sent_at;
+  if (sentAt && Date.now() - new Date(sentAt).getTime() < VERIFY_RESEND_SECONDS * 1000) {
+    return { error: "Wait a minute before requesting another code." };
+  }
+
+  const code = newVerificationCode();
+  const expires = new Date(Date.now() + VERIFY_CODE_MINUTES * 60 * 1000).toISOString();
+  const now = new Date().toISOString();
+  await db.execute({
+    sql: `INSERT INTO password_changes (user_id, code_hash, expires_at, attempts, sent_at, mail_sent)
+          VALUES (?, ?, ?, 0, ?, 0)
+          ON CONFLICT(user_id) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0, sent_at = excluded.sent_at, mail_sent = 0`,
+    args: [user.id, hashSecretValue(`${user.id}:change:${code}`), expires, now],
+  });
+
+  try {
+    await sendPasswordChangeEmail({ to: user.email, username: user.username, code });
+    await db.execute({
+      sql: "UPDATE password_changes SET mail_sent = 1 WHERE user_id = ?",
+      args: [user.id],
+    });
+    return { sent: true };
+  } catch {
+    await db.execute({
+      sql: "UPDATE password_changes SET sent_at = ?, mail_sent = 0 WHERE user_id = ?",
+      args: [new Date(0).toISOString(), user.id],
+    });
+    return {
+      error: "The password change email could not be sent. Try again after mail sending is working.",
+      mailFailed: true,
+    };
+  }
+}
+
+export async function changePasswordWithCode(opts: {
+  userId: string;
+  code: string;
+  password: string;
+}): Promise<{ ok: true } | { error: string }> {
+  const user = await findUserById(opts.userId);
+  if (!user) return { error: "Log in to change the password." };
+  if (!user.emailVerified) return { error: "Verify the email on this account before changing the password." };
+
+  const db = await getAccountsDb();
+  const result = await db.execute({
+    sql: "SELECT code_hash, expires_at, attempts FROM password_changes WHERE user_id = ?",
+    args: [user.id],
+  });
+  const row = result.rows[0] as unknown as { code_hash: string; expires_at: string; attempts: number } | undefined;
+  if (!row) return { error: "No password change code is waiting. Request a new one." };
+  if (row.attempts >= VERIFY_MAX_ATTEMPTS) return { error: "Too many tries. Request a new code." };
+  if (new Date(row.expires_at).getTime() < Date.now()) return { error: "That code has expired. Request a new one." };
+
+  const matches = safeEqualHex(row.code_hash, hashSecretValue(`${user.id}:change:${opts.code.trim()}`));
+  if (!matches) {
+    await db.execute({
+      sql: "UPDATE password_changes SET attempts = attempts + 1 WHERE user_id = ?",
+      args: [user.id],
+    });
+    return { error: "That code is not correct." };
+  }
+
+  const passwordError = validatePassword(opts.password);
+  if (passwordError) return { error: passwordError };
+
+  await db.execute({
+    sql: "UPDATE users SET password_hash = ? WHERE id = ?",
+    args: [await hashPassword(opts.password), user.id],
+  });
+  await db.execute({ sql: "DELETE FROM password_changes WHERE user_id = ?", args: [user.id] });
+  return { ok: true };
+}
+
+export async function changeUsername(
+  userId: string,
+  rawUsername: string,
+): Promise<{ user: AccountUser } | { error: string }> {
+  const username = normalizeUsername(rawUsername);
+  const usernameError = validateUsername(username);
+  if (usernameError) return { error: usernameError };
+
+  const current = await findUserById(userId);
+  if (!current) return { error: "Log in to change the username." };
+
+  const taken = await findUserByUsername(username);
+  if (taken && taken.id !== current.id) {
+    return { error: "That username is already taken." };
+  }
+
+  if (taken && taken.id === current.id && current.username === username) {
+    return { user: current };
+  }
+
+  const db = await getAccountsDb();
+  await db.execute({
+    sql: "UPDATE users SET username = ? WHERE id = ?",
+    args: [username, current.id],
+  });
+  return { user: { ...current, username } };
 }

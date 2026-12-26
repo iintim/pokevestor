@@ -3,8 +3,11 @@
 import { useActionState } from "react";
 import {
   addEmailAction,
+  changePasswordAction,
+  changeUsernameAction,
   forgotPasswordAction,
   loginAction,
+  requestPasswordChangeAction,
   resendCodeAction,
   resetPasswordAction,
   signupAction,
@@ -175,6 +178,105 @@ export function ResetPasswordForm({ disabled }: { disabled?: boolean }) {
       <FormError state={state} />
       <button className="btn btn-gold" type="submit" disabled={disabled || pending}>
         {pending ? "Saving..." : "Set new password"}
+      </button>
+    </form>
+  );
+}
+
+export function ChangePasswordForm({
+  email,
+  codePending,
+  disabled,
+}: {
+  email: string;
+  codePending: boolean;
+  disabled?: boolean;
+}) {
+  const [requestState, request, requestPending] = useActionState(requestPasswordChangeAction, undefined);
+  const [changeState, change, changePending] = useActionState(changePasswordAction, undefined);
+  const codeSent = codePending || Boolean(requestState?.message) || Boolean(requestState?.error);
+
+  return (
+    <div className="account-form-stack">
+      <form action={request} className="account-form">
+        <p className="muted">
+          {codeSent
+            ? `Enter the 6-digit code sent to ${email}, then choose a new password.`
+            : `We will email a 6-digit code to ${email}. The password stays the same until that code is entered.`}
+        </p>
+        <FormError state={requestState} />
+        <button
+          className={codeSent ? "btn btn-ghost" : "btn btn-gold"}
+          type="submit"
+          disabled={disabled || requestPending}
+        >
+          {requestPending ? "Sending..." : codeSent ? "Send a new code" : "Send change code"}
+        </button>
+      </form>
+      <form action={change} className="account-form">
+        <label>
+          Change code
+          <input
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="\d{6}"
+            maxLength={6}
+            required
+            disabled={disabled}
+          />
+        </label>
+        <PasswordField
+          label="New password"
+          name="password"
+          autoComplete="new-password"
+          required
+          minLength={8}
+          disabled={disabled}
+        />
+        <PasswordField
+          label="Repeat new password"
+          name="passwordRepeat"
+          autoComplete="new-password"
+          required
+          minLength={8}
+          disabled={disabled}
+        />
+        <FormError state={changeState} />
+        <button className="btn btn-gold" type="submit" disabled={disabled || changePending}>
+          {changePending ? "Saving..." : "Set new password"}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+export function ChangeUsernameForm({
+  currentUsername,
+  disabled,
+}: {
+  currentUsername: string;
+  disabled?: boolean;
+}) {
+  const [state, action, pending] = useActionState(changeUsernameAction, undefined);
+  return (
+    <form action={action} className="account-form">
+      <label>
+        New username
+        <input
+          name="username"
+          autoComplete="username"
+          required
+          minLength={3}
+          maxLength={32}
+          defaultValue={state?.username ?? currentUsername}
+          disabled={disabled}
+        />
+      </label>
+      <p className="muted">Username must be 3 to 32 letters, numbers, or underscores.</p>
+      <FormError state={state} />
+      <button className="btn btn-gold" type="submit" disabled={disabled || pending}>
+        {pending ? "Saving..." : "Save username"}
       </button>
     </form>
   );
