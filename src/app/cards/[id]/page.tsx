@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CardArt } from "@/components/CardArt";
 import { CardAccountActions } from "@/components/CardAccountActions";
+import { LockedPaidAction } from "@/components/LockedPaidAction";
+import { MembershipLockNotice } from "@/components/MembershipLockNotice";
 import { NfaBanner } from "@/components/NfaBanner";
 import { PriceChart } from "@/components/PriceChart";
 import { PriceStatus } from "@/components/PriceStatus";
@@ -82,6 +84,24 @@ export default async function CardPage({
             currency={currency}
           />
 
+          {ranking.isMember ? (
+            <p className="muted mt-4">
+              Email price alerts are on your{" "}
+              <Link href="/wishlist" className="text-[var(--teal)] underline">
+                wishlist
+              </Link>
+              .
+            </p>
+          ) : (
+            <div className="mt-4">
+              <LockedPaidAction
+                label="Email price alerts"
+                feature="Email price alerts"
+                signedIn={Boolean(user && accountIsUsable(user))}
+              />
+            </div>
+          )}
+
           <div className="stat-row">
             <div className="stat-pill">
               <strong className="price">{display != null ? formatMoney(display, currency) : "-"}</strong>
@@ -128,18 +148,18 @@ export default async function CardPage({
                   V1
                 </Link>{" "}
                 ·{" "}
-                {ranking.isMember ? (
-                  <Link href={`/cards/${encodeURIComponent(card.id)}?formula=v2`} className="text-[var(--teal)] underline">
-                    V2
-                  </Link>
-                ) : (
-                  <Link href={user ? "/dashboard" : "/login?next=/dashboard"} className="text-[var(--teal)] underline">
-                    V2 · members
-                  </Link>
-                )}
+                <Link href={`/cards/${encodeURIComponent(card.id)}?formula=v2`} className="text-[var(--teal)] underline">
+                  {ranking.isMember ? "V2" : "V2 · locked"}
+                </Link>
               </p>
               {ranking.v2Blocked ? (
-                <p className="mt-2 muted">V2 ranking is for members. This card is showing the V1 rank.</p>
+                <div className="mt-2">
+                  <MembershipLockNotice
+                    feature="V2 ranking"
+                    signedIn={Boolean(user && accountIsUsable(user))}
+                  />
+                  <p className="mt-2 muted">This card is showing the V1 rank.</p>
+                </div>
               ) : null}
             </div>
           )}

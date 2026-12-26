@@ -64,15 +64,13 @@ export function FilterBar({
             <SegLink href={`${basePath}${buildQuery({ ...common, formula: "v1" })}`} active={formula === "v1"}>
               V1
             </SegLink>
-            {canUseV2 ? (
-              <SegLink href={`${basePath}${buildQuery({ ...common, formula: "v2" })}`} active={formula === "v2"}>
-                V2
-              </SegLink>
-            ) : (
-              <SegLink href="/dashboard" active={false}>
-                V2 · members
-              </SegLink>
-            )}
+            <Link
+              href={`${basePath}${buildQuery({ ...common, formula: "v2" })}`}
+              className={`${formula === "v2" ? "active" : ""}${canUseV2 ? "" : " is-locked"}`.trim() || undefined}
+              prefetch={false}
+            >
+              {canUseV2 ? "V2" : "V2 · locked"}
+            </Link>
           </div>
         </div>
       ) : null}

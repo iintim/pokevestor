@@ -27,12 +27,14 @@ export function SearchForm({
   era,
   maxPrice,
   currency = "USD",
+  compact = false,
 }: {
   q: string;
   lang: LangFilter;
   era: EraFilter;
   maxPrice: number | null;
   currency?: CurrencyCode;
+  compact?: boolean;
 }) {
   const router = useRouter();
   const listId = useId();
@@ -99,9 +101,9 @@ export function SearchForm({
   }
 
   return (
-    <div className="search-wrap" ref={wrapRef}>
+    <div className={`search-wrap${compact ? " search-wrap--compact" : ""}`} ref={wrapRef}>
       <form
-        className="search-form"
+        className={`search-form${compact ? " search-form--compact" : ""}`}
         action="/search"
         method="get"
         onSubmit={(event) => {

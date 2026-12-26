@@ -4,9 +4,11 @@ import { MEMBERSHIP_PRICE_LABEL } from "@/lib/billing/config";
 export function MembershipBenefits({
   signedIn,
   isMember,
+  subscribeOnPage = false,
 }: {
   signedIn: boolean;
   isMember: boolean;
+  subscribeOnPage?: boolean;
 }) {
   return (
     <section className="panel membership-benefits mt-5 p-5 sm:p-6" aria-labelledby="membership-benefits-heading">
@@ -53,15 +55,15 @@ export function MembershipBenefits({
             View V2 picks
           </Link>
         ) : signedIn ? (
-          <Link href="/dashboard" className="btn btn-gold">
-            Subscribe from the dashboard
+          <Link href={subscribeOnPage ? "#subscribe" : "/dashboard"} className="btn btn-gold">
+            {subscribeOnPage ? "Subscribe" : "Subscribe from the dashboard"}
           </Link>
         ) : (
           <>
             <Link href="/signup" className="btn btn-gold">
               Create a free account
             </Link>
-            <Link href="/login?next=/dashboard" className="btn btn-ghost">
+            <Link href="/login?next=/membership" className="btn btn-ghost">
               Log in to subscribe
             </Link>
           </>
