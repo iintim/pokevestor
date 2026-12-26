@@ -61,7 +61,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
         </Suspense>
         <main className="page">{children}</main>
-        <SiteFooter />
+        <Suspense
+          fallback={
+            <footer className="site-footer">
+              <div className="site-footer__inner">
+                <p>PokeYield · Not financial advice</p>
+              </div>
+            </footer>
+          }
+        >
+          <SiteFooter />
+        </Suspense>
       </body>
     </html>
   );

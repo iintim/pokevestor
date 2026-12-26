@@ -27,6 +27,7 @@ export type PriceRow = {
   tcgplayerUsd: number | null;
   cardmarketEur: number | null;
   change30d: number | null;
+  change7d?: number | null;
   sources: number;
 };
 

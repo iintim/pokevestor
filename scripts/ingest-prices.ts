@@ -54,6 +54,88 @@ function pickChange(v: VariantPrice): number | null {
   return t ?? c ?? null;
 }
 
+function changeFromHistory(days: string[], series: Array<number | null>): number | null {
+  let lastIndex = -1;
+  for (let i = series.length - 1; i >= 0; i -= 1) {
+    if (typeof series[i] === "number") {
+      lastIndex = i;
+      break;
+    }
+  }
+  if (lastIndex < 0) return null;
+  const latest = series[lastIndex];
+  const latestDay = days[lastIndex];
+  if (latest == null || !latestDay || latest <= 0) return null;
+  const target = new Date(`${latestDay}T00:00:00Z`).getTime() - 7 * 86400000;
+  let past: number | null = null;
+  for (let i = lastIndex; i >= 0; i -= 1) {
+    const day = days[i];
+    const value = series[i];
+    if (!day || typeof value !== "number" || value <= 0) continue;
+    if (new Date(`${day}T00:00:00Z`).getTime() <= target) {
+      past = value;
+      break;
+    }
+  }
+  if (past == null) return null;
+  return (latest - past) / past;
+}
+
+async function fillWeekChanges(
+  prices: Record<string, { usd: number; sources: number; change7d?: number | null }>,
+  cards: SlimCard[],
+  eurPerUsd: number,
+) {
+  const byId = new Map(cards.map((card) => [card.id, card]));
+  const groups = new Map<string, { setId: string; cardId: string; ids: string[] }>();
+  for (const [id, price] of Object.entries(prices)) {
+    if (price.usd < 5 || price.sources < 1) continue;
+    const card = byId.get(id);
+    if (!card) continue;
+    const key = `${card.setId}/${card.cardId}`;
+    const group = groups.get(key) ?? { setId: card.setId, cardId: card.cardId, ids: [] };
+    group.ids.push(id);
+    groups.set(key, group);
+  }
+
+  const keys = [...groups.keys()];
+  let index = 0;
+  let done = 0;
+  async function worker() {
+    while (index < keys.length) {
+      const current = index;
+      index += 1;
+      const group = groups.get(keys[current]!);
+      if (!group) continue;
+      try {
+        const history = await fetchJson<{
+          days?: string[];
+          copies?: Record<string, { tcgplayer?: Array<number | null>; cardmarket?: Array<number | null> }>;
+        }>(`https://prices.cardcorpus.com/history/${group.setId}/${group.cardId}.json`);
+        for (const id of group.ids) {
+          const card = byId.get(id);
+          const copy =
+            (card && history.copies?.[card.variant]) ??
+            history.copies?.["unlimited-holo"] ??
+            Object.values(history.copies ?? {})[0];
+          if (!copy) continue;
+          const tcg = Array.isArray(copy.tcgplayer);
+          const raw = (tcg ? copy.tcgplayer : copy.cardmarket) ?? [];
+          const series = tcg ? raw : raw.map((value) => (value == null ? null : value / eurPerUsd));
+          prices[id]!.change7d = changeFromHistory(history.days ?? [], series);
+        }
+      } catch {
+        // Leave change7d empty if that card history is missing.
+      }
+      done += 1;
+      if (done % 200 === 0) process.stdout.write(`Week changes ${done} / ${keys.length}\r`);
+    }
+  }
+
+  await Promise.all(Array.from({ length: 16 }, () => worker()));
+  console.log(`\nWeek changes checked for ${keys.length} cards`);
+}
+
 async function main() {
   const sets = JSON.parse(fs.readFileSync(path.join(ROOT, "catalog/sets.json"), "utf8")) as Record<
     string,
@@ -97,7 +179,7 @@ async function main() {
   const setIds = Object.keys(sets);
   const prices: Record<
     string,
-    { usd: number; tcgplayerUsd: number | null; cardmarketEur: number | null; change30d: number | null; sources: number }
+    { usd: number; tcgplayerUsd: number | null; cardmarketEur: number | null; change30d: number | null; change7d?: number | null; sources: number }
   > = {};
   const expandedCards: SlimCard[] = [];
   const seenCardKeys = new Set<string>();
@@ -169,6 +251,7 @@ async function main() {
     expandedCards.push(base);
   }
 
+  await fillWeekChanges(prices, expandedCards, fxRates.EUR || 0.93);
   fs.writeFileSync(path.join(ROOT, "market/prices.json"), JSON.stringify(prices));
   fs.writeFileSync(path.join(ROOT, "catalog/cards.json"), JSON.stringify(expandedCards));
 

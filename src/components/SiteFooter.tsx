@@ -1,9 +1,18 @@
 import Link from "next/link";
+import { MarketingOptIn } from "@/components/MarketingOptIn";
+import { getCurrentUser } from "@/lib/accounts/session";
+import { accountIsUsable } from "@/lib/accounts/users";
+import { getMarketingOptInForUser } from "@/lib/marketing/preferences";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const user = await getCurrentUser();
+  const signedIn = Boolean(user && accountIsUsable(user));
+  const optedIn = signedIn && user ? await getMarketingOptInForUser(user.id) : false;
+
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
+        <MarketingOptIn signedIn={signedIn} optedIn={optedIn} />
         <p>PokeYield · Not financial advice</p>
         <p>
           Card and price data from{" "}

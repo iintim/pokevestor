@@ -1343,6 +1343,52 @@ button.site-header__account {
   color: var(--teal);
 }
 
+.marketing-check {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.marketing-check input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  flex: 0 0 auto;
+}
+
+.marketing-optin {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.85rem 0 0.35rem;
+}
+
+.marketing-optin__email {
+  display: grid;
+  gap: 0.55rem;
+  max-width: 28rem;
+}
+
+.marketing-optin__email label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.marketing-optin__email input {
+  width: 100%;
+  min-width: 0;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(7, 11, 18, 0.55);
+  color: var(--text);
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+}
+
 @keyframes rise-in {
   from {
     opacity: 0;

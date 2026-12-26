@@ -15,7 +15,11 @@ CREATE TABLE IF NOT EXISTS users (
   stripe_customer_id TEXT,
   stripe_subscription_id TEXT,
   subscription_status TEXT NOT NULL DEFAULT 'none',
-  complimentary_membership INTEGER NOT NULL DEFAULT 0
+  complimentary_membership INTEGER NOT NULL DEFAULT 0,
+  marketing_opt_in INTEGER NOT NULL DEFAULT 0,
+  marketing_unsub_token TEXT,
+  marketing_weekly_key TEXT,
+  marketing_membership_sent_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS email_codes (
@@ -87,6 +91,23 @@ CREATE TABLE IF NOT EXISTS price_alerts (
   PRIMARY KEY (user_id, card_id),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS marketing_subscribers (
+  email TEXT PRIMARY KEY COLLATE NOCASE,
+  opted_in INTEGER NOT NULL DEFAULT 0,
+  unsub_token TEXT NOT NULL UNIQUE,
+  user_id TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  weekly_key TEXT,
+  membership_sent_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS marketing_week_moves (
+  card_id TEXT PRIMARY KEY,
+  change7d REAL NOT NULL,
+  as_of TEXT NOT NULL
+);
 `;
 
 type DbState = {
@@ -153,7 +174,15 @@ async function migrate(client: Client) {
     await addColumnIfMissing(client, "users", "stripe_subscription_id", "TEXT");
     await addColumnIfMissing(client, "users", "subscription_status", "TEXT NOT NULL DEFAULT 'none'");
     await addColumnIfMissing(client, "users", "complimentary_membership", "INTEGER NOT NULL DEFAULT 0");
+    await addColumnIfMissing(client, "users", "marketing_opt_in", "INTEGER NOT NULL DEFAULT 0");
+    await addColumnIfMissing(client, "users", "marketing_unsub_token", "TEXT");
+    await addColumnIfMissing(client, "users", "marketing_weekly_key", "TEXT");
+    await addColumnIfMissing(client, "users", "marketing_membership_sent_at", "TEXT");
   }
+
+  await client.execute(
+    "CREATE UNIQUE INDEX IF NOT EXISTS users_marketing_unsub_token ON users(marketing_unsub_token) WHERE marketing_unsub_token IS NOT NULL AND marketing_unsub_token != ''",
+  );
 
   // Permanent test membership. Only this username is updated. Stripe ids are
   // cleared on the first grant so a leftover sandbox customer cannot block a

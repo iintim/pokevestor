@@ -14,7 +14,16 @@ export class MailSendError extends Error {
   }
 }
 
-async function sendMail(opts: { to: string; subject: string; text: string }): Promise<void> {
+export function marketingMailDisabled(): boolean {
+  return process.env.MARKETING_MAIL_DISABLED === "1";
+}
+
+async function sendMail(opts: {
+  to: string;
+  subject: string;
+  text: string;
+  headers?: Record<string, string>;
+}): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.EMAIL_FROM?.trim();
   if (!apiKey || !from || !mailConfigured()) {
@@ -32,6 +41,7 @@ async function sendMail(opts: { to: string; subject: string; text: string }): Pr
       to: [opts.to],
       subject: opts.subject,
       text: opts.text,
+      ...(opts.headers ? { headers: opts.headers } : {}),
     }),
   });
 
@@ -119,6 +129,25 @@ export async function sendPriceAlertEmail(opts: {
       "",
       "Not financial advice.",
     ].join("\n"),
+  });
+}
+
+export async function sendMarketingEmail(opts: {
+  to: string;
+  subject: string;
+  text: string;
+  unsubscribeUrl: string;
+}): Promise<void> {
+  if (marketingMailDisabled()) {
+    throw new MailSendError("Marketing email sending is turned off.");
+  }
+  await sendMail({
+    to: opts.to,
+    subject: opts.subject,
+    text: opts.text,
+    headers: {
+      "List-Unsubscribe": `<${opts.unsubscribeUrl}>`,
+    },
   });
 }
 
