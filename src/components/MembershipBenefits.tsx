@@ -7,15 +7,30 @@ const ROWS: Array<{
   free: boolean;
   paid: boolean;
 }> = [
-  { feature: "Wishlist", free: true, paid: true },
-  { feature: "Portfolio", free: true, paid: true },
+  {
+    feature: "Wishlist",
+    detail: "Cards you want to watch, with the current site price",
+    free: true,
+    paid: true,
+  },
+  {
+    feature: "Portfolio",
+    detail: "Cards you own, with quantity, what you paid, and the current site price",
+    free: true,
+    paid: true,
+  },
   {
     feature: "V2 ranking",
     detail: "A more accurate formula than V1",
     free: false,
     paid: true,
   },
-  { feature: "Email alerts", free: false, paid: true },
+  {
+    feature: "Email alerts",
+    detail: "Emails for a target price, a price drop, or a new low on wishlist cards",
+    free: false,
+    paid: true,
+  },
 ];
 
 function PlanMark({ included }: { included: boolean }) {
