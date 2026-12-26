@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { logoutAction } from "@/app/actions/auth";
+import { AccountMenu } from "@/components/AccountMenu";
 import { getCurrentUser } from "@/lib/accounts/session";
 import { accountIsUsable } from "@/lib/accounts/users";
 
@@ -33,21 +34,21 @@ export async function AccountHeaderLinks() {
     );
   }
 
-  const usable = accountIsUsable(user);
-  const href = usable ? "/dashboard" : "/verify";
-  const label = usable ? "Account" : "Verify email";
+  if (!accountIsUsable(user)) {
+    return (
+      <>
+        <Link href="/verify" className="site-header__account" aria-label="Verify email">
+          <AccountIcon />
+          <span className="site-header__account-label">Verify email</span>
+        </Link>
+        <form action={logoutAction}>
+          <button type="submit" className="site-header__link site-header__logout">
+            Log out
+          </button>
+        </form>
+      </>
+    );
+  }
 
-  return (
-    <>
-      <Link href={href} className="site-header__account" aria-label={usable ? "Your account" : "Verify email"}>
-        <AccountIcon />
-        <span className="site-header__account-label">{label}</span>
-      </Link>
-      <form action={logoutAction}>
-        <button type="submit" className="site-header__link site-header__logout">
-          Log out
-        </button>
-      </form>
-    </>
-  );
+  return <AccountMenu />;
 }

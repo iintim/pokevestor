@@ -17,10 +17,17 @@ import { membershipUnlocksAlerts } from "@/lib/billing/status";
 
 export const metadata = { title: "Dashboard" };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const user = await requireUsableUser("/dashboard");
   await checkPriceAlertsForUser(user.id);
   const currency = await getActiveCurrency();
+  const sp = await searchParams;
+  const passwordChanged = sp.password === "changed";
+  const usernameChanged = sp.username === "changed";
   const portfolio = await listPortfolio(user.id);
   const wishlist = await listWishlist(user.id);
   const totals = portfolioTotals(portfolio);
@@ -37,6 +44,8 @@ export default async function DashboardPage() {
         <p className="dashboard-intro__lead mt-2 max-w-2xl text-lg">
           Track cards you own and cards you want to watch. Values use the current prices on this site.
         </p>
+        {passwordChanged ? <p className="form-ok mt-3">Password updated.</p> : null}
+        {usernameChanged ? <p className="form-ok mt-3">Username updated.</p> : null}
         <div className="mt-5">
           <NfaBanner />
         </div>

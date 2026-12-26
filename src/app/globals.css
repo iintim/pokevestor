@@ -310,6 +310,10 @@ a:hover .brand-logo__yield {
   max-width: 32rem;
 }
 
+.account-page--wide {
+  max-width: 52rem;
+}
+
 .account-form,
 .account-form-stack,
 .collection-search {
@@ -744,6 +748,55 @@ a:hover .brand-logo__yield {
 .site-header__account:hover {
   color: var(--text);
   border-color: var(--teal);
+}
+
+button.site-header__account {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.account-menu {
+  position: relative;
+}
+
+.account-menu__panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 50;
+  min-width: 14.5rem;
+  max-width: min(16rem, calc(100vw - 1.5rem));
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.account-menu__item {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-menu__item:hover,
+.account-menu__item:focus-visible {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text);
+  outline: none;
+}
+
+.account-menu__logout {
+  color: var(--text-muted);
 }
 
 .site-header__search {

@@ -93,7 +93,7 @@ export function PriceAlertForm({
         <form action={clearPriceAlertAction}>
           <input type="hidden" name="cardId" value={cardId} />
           <button className="btn btn-ghost" type="submit">
-            Clear alert
+            Remove alert
           </button>
         </form>
       ) : null}
