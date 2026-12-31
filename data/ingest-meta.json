@@ -17,13 +17,13 @@
       "sets": 137
     }
   },
-  "priced": 86378,
-  "totalCards": 109960,
-  "generatedAt": "2026-12-30T07:22:00.448Z",
+  "priced": 86380,
+  "totalCards": 109961,
+  "generatedAt": "2026-12-31T07:25:33.264Z",
   "sources": [
     "CardCorpus pokemon.cardcorpus.com (CC BY 4.0)",
     "CardCorpus prices.cardcorpus.com",
     "Frankfurter / ECB FX"
   ],
-  "fxDate": "2026-12-29"
+  "fxDate": "2026-12-30"
 }
